@@ -9,12 +9,14 @@ from auth import (
     authenticate_demo,
     build_cas_login_url,
     is_real_sso_enabled,
+    sync_user_roles,
     validate_cas_ticket,
 )
 from models import (
     Notification,
     compute_stats,
     get_all_cubby_ids,
+    is_asdos,
     suggest_emptiest_cubby,
 )
 from notifications import NotificationService
@@ -37,9 +39,25 @@ store = RackStore()
 notifier = NotificationService(store)
 
 
+def _resolve_session_user(user: dict | None) -> dict | None:
+    """Keep active session user's integrated roles (mahasiswa + asdos) synced by Name & NPM."""
+    if not user:
+        return None
+    synced = sync_user_roles(
+        user,
+        all_class_ids=store.class_rosters.keys(),
+        student_identities=store.get_student_identities(),
+    )
+    if synced and session.get("user") is not None and synced != session.get("user"):
+        session["user"] = synced
+        session.modified = True
+    return synced
+
+
 def build_state_payload(user: dict | None) -> dict:
     """Assemble full frontend state JSON for the active session user."""
-    if user and user.get("role") == "asdos":
+    user = _resolve_session_user(user)
+    if user and is_asdos(user):
         assigned = list(user.get("assignedClasses") or [])
         for cid, roster in store.class_rosters.items():
             if roster.get("source") in {"scele", "csv"} and cid not in assigned:
@@ -52,6 +70,7 @@ def build_state_payload(user: dict | None) -> dict:
         "user": user,
         "envelopes": store.envelopes,
         "quizzes": store.quizzes,
+        "myQuizzes": store.get_personal_quizzes_for_user(user),
         "notifications": store.get_personal_notifications_for_user(user),
         "sentNotifications": store.get_sent_notifications_for_user(user),
         "classRosters": class_rosters,
@@ -74,7 +93,7 @@ def _assign_class_to_session_ta(user: dict, class_id: str) -> None:
 
 
 def _require_user() -> tuple[dict | None, tuple | None]:
-    user = session.get("user")
+    user = _resolve_session_user(session.get("user"))
     if not user:
         return None, (jsonify({"error": "Silakan login SSO UI terlebih dahulu."}), 401)
     return user, None
@@ -84,7 +103,7 @@ def _require_asdos() -> tuple[dict | None, tuple | None]:
     user, err = _require_user()
     if err:
         return None, err
-    if user.get("role") != "asdos":
+    if not is_asdos(user):
         return None, (jsonify({"error": "Hanya akun SSO Asdos yang dapat menaruh berkas ke rak."}), 403)
     return user, None
 
@@ -135,6 +154,7 @@ def sso_callback():
         ticket,
         callback_url,
         all_class_ids=store.class_rosters.keys(),
+        student_identities=store.get_student_identities(),
     )
     if user:
         session["user"] = user
@@ -155,7 +175,15 @@ def api_auth_login():
     """Authenticate via local demo SSO account."""
     data = request.get_json(silent=True) or {}
     raw_username = str(data.get("username", "")).strip()
-    user = authenticate_demo(raw_username, all_class_ids=store.class_rosters.keys())
+    name_override = str(data.get("name", "")).strip()
+    npm_override = str(data.get("npm", "")).strip()
+    user = authenticate_demo(
+        raw_username,
+        all_class_ids=store.class_rosters.keys(),
+        student_identities=store.get_student_identities(),
+        name_override=name_override,
+        npm_override=npm_override,
+    )
     if not user:
         return jsonify({"error": "Username SSO UI wajib diisi."}), 400
 

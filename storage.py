@@ -10,7 +10,16 @@ import time
 from datetime import datetime
 from pathlib import Path
 
-from models import ClassRoster, Envelope, QuizRecord, Student, get_all_cubby_ids
+from models import (
+    ClassRoster,
+    Envelope,
+    QuizRecord,
+    Student,
+    get_all_cubby_ids,
+    is_asdos,
+    normalize_name,
+    normalize_npm,
+)
 
 DATA_DIR = Path(__file__).parent / "data"
 DATA_FILE = DATA_DIR / "store.json"
@@ -185,7 +194,22 @@ INITIAL_NOTIFICATIONS: list[dict] = [
         "channels": ["Inbox Web", "Email @ui.ac.id"],
         "dateAdded": "20 Nov, 14:20",
         "read": False,
-    }
+    },
+    {
+        "id": "notif-init-2",
+        "recipientNpm": "2306214509",
+        "recipientName": "Jonathan Christopher Tan",
+        "senderName": "Nadia Khairunnisa",
+        "cubby": "A2",
+        "envelopeId": "env-a2-1",
+        "quizId": "q-201",
+        "course": "SDA",
+        "className": "Kelas Reguler",
+        "quizTitle": "Kuis 1 - AVL Tree & Heap",
+        "channels": ["Inbox Web", "Email @ui.ac.id"],
+        "dateAdded": "19 Nov, 11:40",
+        "read": False,
+    },
 ]
 
 
@@ -393,15 +417,55 @@ class RackStore:
             self.notifications.insert(0, item)
         self.save()
 
+    def get_student_identities(self) -> set[tuple[str, str]]:
+        """Return all known (normalized name, normalized NPM) student identities in the store."""
+        identities: set[tuple[str, str]] = set()
+        for roster in self.class_rosters.values():
+            for student in roster.get("students") or []:
+                name_key = normalize_name(student.get("name", ""))
+                npm_key = normalize_npm(student.get("npm", ""))
+                if name_key and npm_key:
+                    identities.add((name_key, npm_key))
+        for quiz in self.quizzes:
+            name_key = normalize_name(quiz.get("studentName", ""))
+            npm_key = normalize_npm(quiz.get("npm", ""))
+            if name_key and npm_key:
+                identities.add((name_key, npm_key))
+        return identities
+
+    def get_personal_quizzes_for_user(self, user: dict | None) -> list[dict]:
+        """Return quiz sheets belonging to the active user (matched by NPM or Name+NPM)."""
+        if not user:
+            return []
+        user_npm = normalize_npm(user.get("npm", ""))
+        user_name = normalize_name(user.get("name", ""))
+        if not user_npm and not user_name:
+            return []
+
+        matched: list[dict] = []
+        for quiz in self.quizzes:
+            q_npm = normalize_npm(quiz.get("npm", ""))
+            q_name = normalize_name(quiz.get("studentName", ""))
+            if user_npm and q_npm and q_npm == user_npm:
+                matched.append(quiz)
+            elif user_name and q_name and q_name == user_name and (not user_npm or not q_npm):
+                matched.append(quiz)
+        return matched
+
     def get_personal_notifications_for_user(self, user: dict | None) -> list[dict]:
         """Return only notifications addressed to this user's own NPM (for both students & TAs)."""
         if not user:
             return []
-        return [n for n in self.notifications if n.get("recipientNpm") == user.get("npm")]
+        user_npm = normalize_npm(user.get("npm", ""))
+        return [
+            n
+            for n in self.notifications
+            if normalize_npm(n.get("recipientNpm", "")) == user_npm
+        ]
 
     def get_sent_notifications_for_user(self, user: dict | None) -> list[dict]:
         """Return notifications dispatched by the logged-in TA (separate TA history tab)."""
-        if not user or user.get("role") != "asdos":
+        if not user or not is_asdos(user):
             return []
         return [n for n in self.notifications if n.get("senderName") == user.get("name")]
 
