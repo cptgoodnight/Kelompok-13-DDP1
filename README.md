@@ -1,4 +1,4 @@
-# Rak-it! Pacil — Kelompok 13 DDP1-G
+# Rak-it! Pacil — Kelompok 13 DDP1-G 
 
 Sistem pelacak berkas & kertas kuis fisik Sekretariat Fasilkom UI berbasis **Python Flask** + JSON storage, dengan denah lemari rak `A1`–`E3` (Baris `A`–`E`, Kolom `1`–`3`), checklist mahasiswa dinilai untuk Asdos, notifikasi mahasiswa, dan integrasi SCELE/SSO UI.
 
