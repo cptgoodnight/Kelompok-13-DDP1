@@ -155,26 +155,31 @@
             <div id="notif-panel-list" class="space-y-2"></div>
         </section>
 
-        <!-- 0.5. Asdos Workspace Segmented Bar (Only Visible to Logged-In Asdos) -->
+        <!-- 0.5. Integrated Workspace Segmented Bar (Mahasiswa, Asdos, or Dual-Role) -->
         <div id="ta-workspace-tabs" class="hidden flex-wrap items-center justify-between gap-3">
-            <nav aria-label="Navigasi Workspace Asdos" class="inline-flex flex-wrap items-center bg-slate-100 p-1 rounded-xl border border-slate-200/80 gap-1">
+            <nav aria-label="Navigasi Workspace" class="inline-flex flex-wrap items-center bg-slate-100 p-1 rounded-xl border border-slate-200/80 gap-1">
                 <button id="ta-tab-rack" type="button" onclick="switchMainTab('rack')"
                     class="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-white text-slate-900 shadow-sm rounded-lg text-xs font-semibold transition-all cursor-pointer">
-                    <span>Rak &amp; Sinkron</span>
+                    <span id="ta-tab-rack-label">Rak &amp; Sinkron</span>
+                </button>
+                <button id="tab-my-quizzes" type="button" onclick="switchMainTab('my-quizzes')"
+                    class="hidden items-center gap-1.5 px-3.5 py-1.5 text-slate-600 hover:text-slate-900 rounded-lg text-xs font-medium transition-all cursor-pointer">
+                    <span>Kuis Saya</span>
+                    <span id="my-quizzes-badge" class="px-1.5 py-0.5 bg-emerald-100 text-emerald-700 rounded-full text-[10px] font-mono font-semibold">0</span>
                 </button>
                 <button id="ta-tab-scele" type="button" onclick="switchMainTab('scele')"
-                    class="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-slate-600 hover:text-slate-900 rounded-lg text-xs font-medium transition-all cursor-pointer">
+                    class="hidden items-center gap-1.5 px-3.5 py-1.5 text-slate-600 hover:text-slate-900 rounded-lg text-xs font-medium transition-all cursor-pointer">
                     <span>Sinkron SCELE</span>
                     <span id="ta-scele-status-pill" class="px-1.5 py-0.5 bg-slate-200 text-slate-600 rounded-full text-[10px] font-mono font-semibold">Offline</span>
                 </button>
                 <button id="ta-tab-sent" type="button" onclick="switchMainTab('sent')"
-                    class="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-slate-600 hover:text-slate-900 rounded-lg text-xs font-medium transition-all cursor-pointer">
+                    class="hidden items-center gap-1.5 px-3.5 py-1.5 text-slate-600 hover:text-slate-900 rounded-lg text-xs font-medium transition-all cursor-pointer">
                     <span>Riwayat Kirim</span>
                     <span id="ta-sent-badge" class="px-1.5 py-0.5 bg-slate-200 text-slate-700 rounded-full text-[10px] font-mono font-semibold">0</span>
                 </button>
             </nav>
 
-            <p class="text-xs text-slate-500 hidden sm:block">
+            <p id="workspace-toolbar-hint" class="text-xs text-slate-500 hidden sm:block">
                 Sinkronkan kelas dari <strong class="font-semibold text-slate-700">SCELE</strong> lalu taruh berkas ke loker.
             </p>
         </div>
@@ -496,6 +501,26 @@
                 </div>
             </section>
 
+            <!-- VIEW A2: PERSONAL STUDENT QUIZZES TAB (FOR MAHASISWA & DUAL-ROLE) -->
+            <section id="my-quizzes-view" class="hidden lg:col-span-12 bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="px-2 py-0.5 bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-mono font-semibold uppercase tracking-wider rounded-md">
+                                Kuis Pribadi
+                            </span>
+                            <h2 id="my-quizzes-title" class="text-sm font-semibold text-slate-900">
+                                Kuis Milikmu di Rak (0)
+                            </h2>
+                        </div>
+                        <p id="my-quizzes-subtitle" class="text-xs text-slate-500 mt-1">
+                            Daftar kertas kuis atas nama &amp; NPM kamu yang tercatat di lemari rak sekretariat.
+                        </p>
+                    </div>
+                </div>
+                <div id="my-quizzes-list" class="space-y-2.5"></div>
+            </section>
+
             <!-- VIEW B: TA SENT NOTIFICATIONS LOG TAB -->
             <section id="ta-sent-view" class="hidden lg:col-span-12 bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-4">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -548,8 +573,9 @@
 
             <form id="sso-login-form" onsubmit="handleSsoLogin(event)" class="p-6 space-y-4">
                 <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs text-slate-600 space-y-1">
-                    <p><strong class="text-slate-900">Asdos:</strong> Kelola isi loker, taruh berkas, dan akses <strong class="text-emerald-700">Sinkron SCELE</strong>.</p>
-                    <p><strong class="text-slate-900">Mahasiswa:</strong> Cari kuis kamu, buka loker, dan konfirmasi pengambilan.</p>
+                    <p><strong class="text-slate-900">Mahasiswa:</strong> Cari kuis, lihat <strong class="text-emerald-700">Kuis Saya</strong> &amp; konfirmasi pengambilan.</p>
+                    <p><strong class="text-slate-900">Asdos:</strong> Kelola loker, taruh berkas, dan akses <strong class="text-emerald-700">Sinkron SCELE</strong>.</p>
+                    <p><strong class="text-slate-900">Mhs + Asdos:</strong> Jika terdaftar sebagai keduanya, semua akses aktif bersamaan.</p>
                 </div>
 
                 <div>
@@ -575,7 +601,7 @@
                     <div class="grid grid-cols-2 gap-2.5">
                         <button type="button" onclick="quickFillSso('asdos')"
                             class="p-2.5 bg-slate-50 hover:bg-blue-50 border border-slate-200 hover:border-blue-300 rounded-xl text-left transition-colors cursor-pointer">
-                            <span class="block text-[10px] font-mono font-semibold text-blue-600">ASDOS</span>
+                            <span class="block text-[10px] font-mono font-semibold text-blue-600">MHS + ASDOS</span>
                             <span class="block text-xs font-semibold text-slate-900 truncate mt-0.5">Jonathan Tan</span>
                             <span class="block text-[10px] font-mono text-slate-500">jonathan.tan</span>
                         </button>
@@ -947,6 +973,7 @@
         let quizzes = [];
         let notifications = [];
         let sentNotifications = [];
+        let myQuizzes = [];
         let classRosters = {};
         let suggestedCubby = 'A1';
         let currentStats = { envelopes: 0, loose: 0, available: 0 };
@@ -987,6 +1014,7 @@
             currentUser = state.user || null;
             envelopes = Array.isArray(state.envelopes) ? state.envelopes : [];
             quizzes = Array.isArray(state.quizzes) ? state.quizzes : [];
+            myQuizzes = Array.isArray(state.myQuizzes) ? state.myQuizzes : [];
             notifications = Array.isArray(state.notifications) ? state.notifications : [];
             sentNotifications = Array.isArray(state.sentNotifications) ? state.sentNotifications : [];
             classRosters = state.classRosters || {};
@@ -1045,8 +1073,34 @@
         // =====================================================================
         // SSO UI AUTHENTICATION & ROLE-BASED ACCESS CONTROL
         // =====================================================================
+        function getUserRoles() {
+            if (!currentUser) return [];
+            if (Array.isArray(currentUser.roles) && currentUser.roles.length > 0) {
+                return currentUser.roles;
+            }
+            return currentUser.role ? [currentUser.role] : [];
+        }
+
+        function hasRole(roleName) {
+            return getUserRoles().includes(roleName);
+        }
+
         function isAsdos() {
-            return Boolean(currentUser && currentUser.role === 'asdos');
+            return hasRole('asdos');
+        }
+
+        function isMahasiswa() {
+            return hasRole('mahasiswa');
+        }
+
+        function isDualRole() {
+            return isMahasiswa() && isAsdos();
+        }
+
+        function getRoleBadgeText() {
+            if (isDualRole()) return 'Mhs + Asdos';
+            if (isAsdos()) return 'Asdos';
+            return 'Mahasiswa';
         }
 
         function openSsoLoginModal() {
@@ -1095,12 +1149,16 @@
                     openCubbyDrawer(INITIAL_CUBBY);
                 }
 
-                showToast(
-                    `Login Berhasil (${currentUser.role.toUpperCase()})`,
-                    isAsdos()
+                const roleToastLabel = isDualRole()
+                    ? 'MAHASISWA + ASDOS'
+                    : (isAsdos() ? 'ASDOS' : 'MAHASISWA');
+                const roleToastDesc = isDualRole()
+                    ? `Selamat datang, ${currentUser.name}. Akses Mahasiswa & Asdos terintegrasi aktif dalam satu sesi.`
+                    : (isAsdos()
                         ? `Selamat datang, ${currentUser.name}. Panel Sinkron SCELE & rak siap digunakan.`
-                        : `Selamat datang, ${currentUser.name}. Kamu dapat mencari dan mengambil kuis.`
-                );
+                        : `Selamat datang, ${currentUser.name}. Kamu dapat mencari dan mengambil kuis.`);
+
+                showToast(`Login Berhasil (${roleToastLabel})`, roleToastDesc);
             } catch (err) {
                 showToast('Login Gagal', err.message);
             }
@@ -1167,8 +1225,22 @@
             document.getElementById('nav-user-npm').textContent = `${currentUser.npm} • ${currentUser.username}@ui.ac.id`;
 
             const rolePill = document.getElementById('nav-user-role-pill');
-            if (isAsdos()) {
-                rolePill.textContent = 'Asdos';
+            if (isDualRole()) {
+                rolePill.textContent = getRoleBadgeText();
+                rolePill.className = 'px-1.5 py-0.5 text-[10px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200 rounded-md';
+
+                addBtn.classList.remove('hidden');
+                addBtn.classList.add('inline-flex');
+
+                drawerAddDesktop.classList.remove('hidden');
+                drawerAddDesktop.classList.add('sm:inline-flex');
+                drawerAddMobile.classList.remove('hidden');
+                drawerAddMobile.classList.add('inline-flex', 'sm:hidden');
+
+                roleHint.textContent = 'Akses Terintegrasi (Mhs + Asdos)';
+                populateTaClassDropdowns();
+            } else if (isAsdos()) {
+                rolePill.textContent = getRoleBadgeText();
                 rolePill.className = 'px-1.5 py-0.5 text-[10px] font-semibold bg-blue-50 text-blue-700 border border-blue-200 rounded-md';
 
                 addBtn.classList.remove('hidden');
@@ -1182,7 +1254,7 @@
                 roleHint.textContent = 'Akses Asdos';
                 populateTaClassDropdowns();
             } else {
-                rolePill.textContent = 'Mahasiswa';
+                rolePill.textContent = getRoleBadgeText();
                 rolePill.className = 'px-1.5 py-0.5 text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-md';
 
                 addBtn.classList.add('hidden');
@@ -1194,7 +1266,9 @@
                 drawerAddMobile.classList.remove('inline-flex', 'sm:hidden');
 
                 roleHint.textContent = 'Akses Mahasiswa';
-                activeMainTab = 'rack';
+                if (activeMainTab === 'sent' || activeMainTab === 'scele') {
+                    activeMainTab = 'rack';
+                }
             }
             renderTaTabs();
             renderNotificationUI();
@@ -1298,6 +1372,7 @@
             renderCartoonBookshelf();
             renderNotificationUI();
             renderTaTabs();
+            renderMyQuizzesView();
             renderTaSentLog();
             renderSceleView();
             renderSyncedRostersStrip();
@@ -2340,16 +2415,20 @@
         }
 
         // =====================================================================
-        // TA WORKSPACE: SPLIT RACK + CORE SINKRON SCELE / FULL SCELE / SENT LOG
+        // WORKSPACE TABS: RAK | KUIS SAYA | SINKRON SCELE | RIWAYAT KIRIM
         // =====================================================================
         function switchMainTab(tab) {
-            if (!isAsdos() && tab !== 'rack') {
+            if (tab === 'my-quizzes' && !isMahasiswa()) {
+                activeMainTab = 'rack';
+            } else if ((tab === 'sent' || tab === 'scele') && !isAsdos()) {
                 activeMainTab = 'rack';
             } else {
                 activeMainTab = tab;
             }
             renderTaTabs();
-            if (activeMainTab === 'sent') {
+            if (activeMainTab === 'my-quizzes') {
+                renderMyQuizzesView();
+            } else if (activeMainTab === 'sent') {
                 renderTaSentLog();
             } else if (activeMainTab === 'scele') {
                 renderSceleView();
@@ -2383,13 +2462,18 @@
         function renderTaTabs() {
             const tabNav = document.getElementById('ta-workspace-tabs');
             const rackView = document.getElementById('rack-view-container');
+            const myQuizzesView = document.getElementById('my-quizzes-view');
             const sentView = document.getElementById('ta-sent-view');
             const sceleView = document.getElementById('ta-scele-view');
             const tabRack = document.getElementById('ta-tab-rack');
+            const tabRackLabel = document.getElementById('ta-tab-rack-label');
+            const tabMyQuizzes = document.getElementById('tab-my-quizzes');
             const tabSent = document.getElementById('ta-tab-sent');
             const tabScele = document.getElementById('ta-tab-scele');
+            const myQuizzesBadge = document.getElementById('my-quizzes-badge');
             const sentBadge = document.getElementById('ta-sent-badge');
             const scelePill = document.getElementById('ta-scele-status-pill');
+            const toolbarHint = document.getElementById('workspace-toolbar-hint');
             const sceleSubtabs = document.getElementById('scele-subtabs');
             const scelePanelsGrid = document.getElementById('scele-panels-grid');
             const sceleApiPanel = document.getElementById('scele-api-panel');
@@ -2398,12 +2482,16 @@
             const subtabCsvBtn = document.getElementById('scele-subtab-csv');
             const sceleHeaderStatus = document.getElementById('scele-header-status');
 
-            if (!tabNav || !rackView || !sentView || !sceleView) return;
+            if (!tabNav || !rackView || !myQuizzesView || !sentView || !sceleView) return;
 
-            if (!isAsdos()) {
+            const showMahasiswaTab = Boolean(currentUser && isMahasiswa());
+            const showAsdosTabs = Boolean(currentUser && isAsdos());
+
+            if (!currentUser || (!showMahasiswaTab && !showAsdosTabs)) {
                 tabNav.classList.add('hidden');
                 tabNav.classList.remove('flex');
                 rackView.className = 'lg:col-span-12 max-w-4xl mx-auto w-full space-y-5';
+                myQuizzesView.classList.add('hidden');
                 sentView.classList.add('hidden');
                 sceleView.classList.add('hidden');
                 return;
@@ -2412,6 +2500,17 @@
             tabNav.classList.remove('hidden');
             tabNav.classList.add('flex');
 
+            if (tabRackLabel) {
+                tabRackLabel.textContent = showAsdosTabs ? 'Rak & Sinkron' : 'Lemari Rak';
+            }
+            if (toolbarHint) {
+                toolbarHint.innerHTML = showAsdosTabs
+                    ? 'Sinkronkan kelas dari <strong class="font-semibold text-slate-700">SCELE</strong> lalu taruh berkas ke loker.'
+                    : 'Buka <strong class="font-semibold text-slate-700">Kuis Saya</strong> untuk melihat kertas kuis atas namamu.';
+            }
+
+            const availableMyQuizzesCount = myQuizzes.filter(q => q.status === 'available').length;
+            if (myQuizzesBadge) myQuizzesBadge.textContent = availableMyQuizzesCount;
             if (sentBadge) sentBadge.textContent = sentNotifications.length;
             if (scelePill) {
                 scelePill.textContent = sceleConnected ? 'Terhubung' : 'Offline';
@@ -2431,30 +2530,46 @@
 
             const activeTabCls = 'inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-white text-slate-900 shadow-sm rounded-lg text-xs font-semibold transition-all cursor-pointer';
             const inactiveTabCls = 'inline-flex items-center gap-1.5 px-3.5 py-1.5 text-slate-600 hover:text-slate-900 rounded-lg text-xs font-medium transition-all cursor-pointer';
+            const hiddenTabCls = 'hidden';
 
             if (tabRack) tabRack.className = activeMainTab === 'rack' ? activeTabCls : inactiveTabCls;
-            if (tabScele) tabScele.className = activeMainTab === 'scele' ? activeTabCls : inactiveTabCls;
-            if (tabSent) tabSent.className = activeMainTab === 'sent' ? activeTabCls : inactiveTabCls;
+            if (tabMyQuizzes) tabMyQuizzes.className = showMahasiswaTab ? (activeMainTab === 'my-quizzes' ? activeTabCls : inactiveTabCls) : hiddenTabCls;
+            if (tabScele) tabScele.className = showAsdosTabs ? (activeMainTab === 'scele' ? activeTabCls : inactiveTabCls) : hiddenTabCls;
+            if (tabSent) tabSent.className = showAsdosTabs ? (activeMainTab === 'sent' ? activeTabCls : inactiveTabCls) : hiddenTabCls;
 
             if (activeMainTab === 'rack') {
-                // Split screen: Rack on left, prominent Sinkron SCELE hub pinned on right
-                rackView.className = 'lg:col-span-7 xl:col-span-8 space-y-5';
-                sceleView.className = 'lg:col-span-5 xl:col-span-4 lg:sticky lg:top-20';
+                if (showAsdosTabs) {
+                    // Split screen: Rack on left, prominent Sinkron SCELE hub pinned on right
+                    rackView.className = 'lg:col-span-7 xl:col-span-8 space-y-5';
+                    sceleView.className = 'lg:col-span-5 xl:col-span-4 lg:sticky lg:top-20';
+                } else {
+                    rackView.className = 'lg:col-span-12 max-w-4xl mx-auto w-full space-y-5';
+                    sceleView.className = 'hidden';
+                }
+                myQuizzesView.classList.add('hidden');
                 sentView.classList.add('hidden');
 
-                if (sceleSubtabs) sceleSubtabs.classList.remove('hidden');
-                if (scelePanelsGrid) scelePanelsGrid.className = 'p-4 sm:p-5';
-                if (sceleApiPanel) sceleApiPanel.className = activeSceleSubTab === 'api' ? 'space-y-4' : 'hidden';
-                if (sceleCsvPanel) sceleCsvPanel.className = activeSceleSubTab === 'csv' ? 'space-y-3' : 'hidden';
+                if (showAsdosTabs) {
+                    if (sceleSubtabs) sceleSubtabs.classList.remove('hidden');
+                    if (scelePanelsGrid) scelePanelsGrid.className = 'p-4 sm:p-5';
+                    if (sceleApiPanel) sceleApiPanel.className = activeSceleSubTab === 'api' ? 'space-y-4' : 'hidden';
+                    if (sceleCsvPanel) sceleCsvPanel.className = activeSceleSubTab === 'csv' ? 'space-y-3' : 'hidden';
 
-                const subActive = 'flex-1 py-1.5 px-3 bg-white text-slate-900 border border-slate-200 shadow-sm rounded-lg text-xs font-semibold transition-all cursor-pointer';
-                const subInactive = 'flex-1 py-1.5 px-3 text-slate-600 hover:text-slate-900 rounded-lg text-xs font-medium transition-all cursor-pointer';
-                if (subtabApiBtn) subtabApiBtn.className = activeSceleSubTab === 'api' ? subActive : subInactive;
-                if (subtabCsvBtn) subtabCsvBtn.className = activeSceleSubTab === 'csv' ? subActive : subInactive;
+                    const subActive = 'flex-1 py-1.5 px-3 bg-white text-slate-900 border border-slate-200 shadow-sm rounded-lg text-xs font-semibold transition-all cursor-pointer';
+                    const subInactive = 'flex-1 py-1.5 px-3 text-slate-600 hover:text-slate-900 rounded-lg text-xs font-medium transition-all cursor-pointer';
+                    if (subtabApiBtn) subtabApiBtn.className = activeSceleSubTab === 'api' ? subActive : subInactive;
+                    if (subtabCsvBtn) subtabCsvBtn.className = activeSceleSubTab === 'csv' ? subActive : subInactive;
+                }
+            } else if (activeMainTab === 'my-quizzes') {
+                rackView.className = 'hidden';
+                sceleView.className = 'hidden';
+                sentView.classList.add('hidden');
+                myQuizzesView.classList.remove('hidden');
             } else if (activeMainTab === 'scele') {
                 // Full-width Sinkron SCELE focus mode: API & CSV side by side
                 rackView.className = 'hidden';
                 sceleView.className = 'lg:col-span-12';
+                myQuizzesView.classList.add('hidden');
                 sentView.classList.add('hidden');
 
                 if (sceleSubtabs) sceleSubtabs.classList.add('hidden');
@@ -2465,8 +2580,74 @@
                 // Riwayat Kirim mode
                 rackView.className = 'hidden';
                 sceleView.className = 'hidden';
+                myQuizzesView.classList.add('hidden');
                 sentView.classList.remove('hidden');
             }
+        }
+
+        function renderMyQuizzesView() {
+            const listEl = document.getElementById('my-quizzes-list');
+            const titleEl = document.getElementById('my-quizzes-title');
+            const subtitleEl = document.getElementById('my-quizzes-subtitle');
+            if (!listEl || !currentUser || !isMahasiswa()) return;
+
+            const availableCount = myQuizzes.filter(q => q.status === 'available').length;
+            if (titleEl) {
+                titleEl.textContent = `Kuis Milikmu di Rak (${availableCount} siap diambil • ${myQuizzes.length} total)`;
+            }
+            if (subtitleEl) {
+                subtitleEl.textContent = `Terdeteksi otomatis untuk ${currentUser.name} (NPM ${currentUser.npm}).`;
+            }
+
+            if (myQuizzes.length === 0) {
+                listEl.innerHTML = `
+                    <div class="bg-slate-50 border border-dashed border-slate-200 rounded-xl p-6 text-center text-xs text-slate-500">
+                        Belum ada kertas kuis atas nama ${escapeHtml(currentUser.name)} (${escapeHtml(currentUser.npm)}) yang tercatat di rak saat ini.
+                    </div>
+                `;
+                return;
+            }
+
+            listEl.innerHTML = myQuizzes.map(q => {
+                const isAvailable = q.status === 'available';
+                const env = q.envelopeId ? envelopes.find(e => e.id === q.envelopeId) : null;
+                const containerLabel = env ? env.label : 'Kertas Lepas (Tanpa Amplop)';
+
+                return `
+                    <div class="bg-white border ${isAvailable ? 'border-slate-200 shadow-sm' : 'border-slate-200 bg-slate-50/70 opacity-75'} rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="min-w-0">
+                            <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                                <span class="px-2 py-0.5 bg-slate-900 text-white rounded font-mono text-[10px] font-semibold">Loker ${escapeHtml(q.cubby)}</span>
+                                <span class="px-2 py-0.5 bg-blue-50 text-blue-700 border border-blue-200 rounded-md text-[10px] font-semibold">${escapeHtml(q.course)}</span>
+                                <span class="text-[10px] font-mono text-slate-400">${escapeHtml(q.dateAdded)}</span>
+                            </div>
+                            <p class="text-sm font-semibold text-slate-900">${escapeHtml(q.quizTitle)}</p>
+                            <p class="text-xs text-slate-500 mt-0.5">${escapeHtml(containerLabel)}</p>
+                            ${!isAvailable ? `
+                                <p class="text-[11px] font-medium text-emerald-700 mt-1">
+                                    Sudah diambil oleh ${escapeHtml(q.pickedUpBy || '-')} (${escapeHtml(q.pickedUpAt || '-')})
+                                </p>
+                            ` : ''}
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <button type="button" onclick="openCubbyFromSentLog('${q.cubby}', '${q.envelopeId || ''}')"
+                                class="px-3 py-1.5 bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-semibold rounded-lg transition-colors cursor-pointer">
+                                Lihat ${escapeHtml(q.cubby)} &rarr;
+                            </button>
+                            ${isAvailable ? `
+                                <button type="button" onclick="openPickupModal('${q.id}')"
+                                    class="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg shadow-sm transition-colors cursor-pointer">
+                                    Ambil Kuis
+                                </button>
+                            ` : `
+                                <span class="px-2.5 py-1 bg-slate-100 border border-slate-200 text-slate-500 text-[11px] font-medium rounded-full">
+                                    Sudah Diambil
+                                </span>
+                            `}
+                        </div>
+                    </div>
+                `;
+            }).join('');
         }
 
         function renderSyncedRostersStrip() {

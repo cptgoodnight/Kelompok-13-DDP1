@@ -60,9 +60,60 @@ class ClassRoster:
         }
 
 
+def normalize_name(name: str) -> str:
+    """Normalize a person's full name for case/whitespace-insensitive matching."""
+    return " ".join(str(name or "").strip().lower().split())
+
+
+def normalize_npm(npm: str) -> str:
+    """Normalize a student NPM by stripping whitespace and non-digit noise when numeric."""
+    raw = str(npm or "").strip()
+    digits = "".join(ch for ch in raw if ch.isdigit())
+    return digits if digits else raw
+
+
+def get_user_roles(user: dict | None) -> list[str]:
+    """Return normalized role list for a session user dict."""
+    if not user:
+        return []
+    raw_roles = user.get("roles")
+    if isinstance(raw_roles, list) and raw_roles:
+        seen: set[str] = set()
+        result: list[str] = []
+        for role in raw_roles:
+            cleaned = str(role).strip().lower()
+            if cleaned and cleaned not in seen:
+                seen.add(cleaned)
+                result.append(cleaned)
+        if result:
+            return result
+    primary = str(user.get("role", "")).strip().lower()
+    return [primary] if primary else []
+
+
+def has_role(user: dict | None, role: str) -> bool:
+    """Return True if the session user possesses the given role."""
+    return role.strip().lower() in get_user_roles(user)
+
+
+def is_asdos(user: dict | None) -> bool:
+    """Return True if the user has Asdos (TA) privileges."""
+    return has_role(user, "asdos")
+
+
+def is_mahasiswa(user: dict | None) -> bool:
+    """Return True if the user has Mahasiswa (student) privileges."""
+    return has_role(user, "mahasiswa")
+
+
+def is_dual_role(user: dict | None) -> bool:
+    """Return True if the user holds both Mahasiswa and Asdos roles simultaneously."""
+    return is_mahasiswa(user) and is_asdos(user)
+
+
 @dataclass
 class User:
-    """Authenticated UI SSO / demo session user (TA or student)."""
+    """Authenticated UI SSO / demo session user (student, TA, or both)."""
 
     name: str
     npm: str
@@ -70,6 +121,21 @@ class User:
     role: str
     title: str
     assigned_classes: list[str] = field(default_factory=list)
+    roles: list[str] = field(default_factory=list)
+
+    def __post_init__(self) -> None:
+        if not self.roles:
+            self.roles = [self.role] if self.role else ["mahasiswa"]
+        seen: set[str] = set()
+        unique_roles: list[str] = []
+        for r in self.roles:
+            cleaned = str(r).strip().lower()
+            if cleaned and cleaned not in seen:
+                seen.add(cleaned)
+                unique_roles.append(cleaned)
+        self.roles = unique_roles or ["mahasiswa"]
+        if not self.role:
+            self.role = "asdos" if "asdos" in self.roles else self.roles[0]
 
     def to_dict(self) -> dict:
         return {
@@ -77,6 +143,8 @@ class User:
             "npm": self.npm,
             "username": self.username,
             "role": self.role,
+            "roles": list(self.roles),
+            "isDualRole": "mahasiswa" in self.roles and "asdos" in self.roles,
             "title": self.title,
             "assignedClasses": list(self.assigned_classes),
         }

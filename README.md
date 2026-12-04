@@ -1,4 +1,4 @@
-# Rak-it! Pacil — Kelompok 13 DDP1-G
+# Rak-it! Pacil — Kelompok 13 DDP1-G 
 
 Sistem pelacak berkas & kertas kuis fisik Sekretariat Fasilkom UI berbasis **Python Flask** + JSON storage, dengan denah lemari rak `A1`–`E3` (Baris `A`–`E`, Kolom `1`–`3`), checklist mahasiswa dinilai untuk Asdos, notifikasi mahasiswa, dan integrasi SCELE/SSO UI.
 
@@ -16,12 +16,12 @@ Sistem pelacak berkas & kertas kuis fisik Sekretariat Fasilkom UI berbasis **Pyt
    git clone https://github.com/cptgoodnight/Kelompok-13-DDP1.git
    cd Kelompok-13-DDP1
    ```
-   *(Atau `cd` ke lokasi folder tempat kamu menyimpan repo ini.)*
+   *(Atau `cd`.\.venv\Sc ke lokasi folder tempat kamu menyimpan repo ini.)*
 
 2. Buat virtual environment dan pasang dependensi (cukup sekali saat setup awal):
    ```powershell
    python -m venv .venv
-   .\.venv\Scripts\pip.exe install -r requirements.txt
+   ripts\pip.exe install -r requirements.txt
    ```
    > Jika `python` mengarah ke alias Microsoft Store, gunakan path Python langsung (misal `C:\Users\<user>\AppData\Local\Python\pythoncore-3.14-64\python.exe -m venv .venv`).
 
