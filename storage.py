@@ -13,6 +13,7 @@ from pathlib import Path
 from models import (
     ClassRoster,
     Envelope,
+    LocationReport,
     QuizRecord,
     Student,
     get_all_cubby_ids,
@@ -225,6 +226,7 @@ class RackStore:
         self.envelopes: list[dict] = []
         self.quizzes: list[dict] = []
         self.notifications: list[dict] = []
+        self.location_reports: list[dict] = []
         self.class_rosters: dict[str, dict] = copy.deepcopy(INITIAL_CLASS_ROSTERS)
         self.load()
 
@@ -248,6 +250,7 @@ class RackStore:
                 self.quizzes = loaded_quizzes
                 self.notifications = data.get("notifications", copy.deepcopy(INITIAL_NOTIFICATIONS))
                 self.class_rosters = data.get("classRosters", copy.deepcopy(INITIAL_CLASS_ROSTERS))
+                self.location_reports = data.get("locationReports", [])
                 return
             except (json.JSONDecodeError, OSError):
                 pass
@@ -262,6 +265,7 @@ class RackStore:
             "quizzes": self.quizzes,
             "notifications": self.notifications,
             "classRosters": self.class_rosters,
+            "locationReports": self.location_reports,
         }
         self.file_path.write_text(
             json.dumps(payload, indent=2, ensure_ascii=False),
@@ -274,6 +278,7 @@ class RackStore:
         self.quizzes = copy.deepcopy(INITIAL_QUIZZES)
         self.notifications = copy.deepcopy(INITIAL_NOTIFICATIONS)
         self.class_rosters = copy.deepcopy(INITIAL_CLASS_ROSTERS)
+        self.location_reports = []
         self.save()
 
     def get_class_rosters(self, assigned_ids: list[str] | None = None) -> dict[str, dict]:
@@ -589,3 +594,100 @@ class RackStore:
             students=students,
             source="csv",
         )
+    def create_location_report(
+        self,
+        user: dict,
+        item_name: str,
+        found_cubby: str,
+        suggested_cubby: str,
+        note: str = "",
+        target_type: str = "manual",
+        target_id: str | None = None,
+    ) -> dict:
+        """Create a misplaced-file report submitted by any logged-in user for TA review."""
+        valid_cubbies = set(get_all_cubby_ids())
+        found = found_cubby.strip().upper()
+        suggested = suggested_cubby.strip().upper()
+        cleaned_name = item_name.strip()
+
+        if not cleaned_name:
+            raise ValueError("Nama berkas atau kuis wajib diisi.")
+        if found not in valid_cubbies:
+            raise ValueError(f"Lokasi ditemukan '{found}' tidak valid (pilih A1-E3).")
+        if suggested not in valid_cubbies:
+            raise ValueError(f"Usulan lokasi '{suggested}' tidak valid (pilih A1-E3).")
+
+        report = LocationReport(
+            id=f"rep-{int(time.time() * 1000)}",
+            target_type=target_type if target_type in {"envelope", "quiz", "manual"} else "manual",
+            target_id=target_id or None,
+            item_name=cleaned_name,
+            found_cubby=found,
+            suggested_cubby=suggested,
+            note=note.strip(),
+            reporter_name=user.get("name", "Pengguna"),
+            reporter_npm=user.get("npm", ""),
+            status="pending",
+            date_added=_format_now(),
+        ).to_dict()
+
+        self.location_reports.insert(0, report)
+        self.save()
+        return report
+
+    def get_location_reports_for_user(self, user: dict | None) -> list[dict]:
+        """Return all reports for Asdos, or only self-submitted reports for Mahasiswa."""
+        if not user:
+            return []
+        if is_asdos(user):
+            return copy.deepcopy(self.location_reports)
+        user_npm = normalize_npm(user.get("npm", ""))
+        return [
+            copy.deepcopy(r)
+            for r in self.location_reports
+            if normalize_npm(r.get("reporterNpm", "")) == user_npm
+        ]
+
+    def review_location_report(
+        self,
+        report_id: str,
+        ta_user: dict,
+        action: str,
+        approved_cubby: str | None = None,
+    ) -> dict | None:
+        """Approve (and officially update location) or reject a misplaced-file report (Asdos only)."""
+        target = next((r for r in self.location_reports if r["id"] == report_id), None)
+        if not target:
+            return None
+
+        act = action.strip().lower()
+        if act not in {"approve", "reject"}:
+            raise ValueError("Aksi tinjauan tidak valid.")
+
+        if act == "approve":
+            final_cubby = (approved_cubby or target.get("suggestedCubby") or "").strip().upper()
+            if final_cubby not in get_all_cubby_ids():
+                raise ValueError(f"Loker tujuan '{final_cubby}' tidak valid (pilih A1-E3).")
+
+            # Perbarui lokasi resmi berkas jika terhubung ke amplop atau kertas lepas
+            if target.get("targetType") == "envelope" and target.get("targetId"):
+                for env in self.envelopes:
+                    if env["id"] == target["targetId"]:
+                        env["cubby"] = final_cubby
+                for quiz in self.quizzes:
+                    if quiz.get("envelopeId") == target["targetId"]:
+                        quiz["cubby"] = final_cubby
+            elif target.get("targetType") == "quiz" and target.get("targetId"):
+                for quiz in self.quizzes:
+                    if quiz["id"] == target["targetId"]:
+                        quiz["cubby"] = final_cubby
+
+            target["status"] = "approved"
+            target["finalCubby"] = final_cubby
+        else:
+            target["status"] = "rejected"
+
+        target["reviewedBy"] = ta_user.get("name", "Asdos")
+        target["reviewedAt"] = _format_now()
+        self.save()
+        return target

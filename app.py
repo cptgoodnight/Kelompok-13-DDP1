@@ -73,6 +73,7 @@ def build_state_payload(user: dict | None) -> dict:
         "myQuizzes": store.get_personal_quizzes_for_user(user),
         "notifications": store.get_personal_notifications_for_user(user),
         "sentNotifications": store.get_sent_notifications_for_user(user),
+        "locationReports": store.get_location_reports_for_user(user),
         "classRosters": class_rosters,
         "suggestedCubby": suggest_emptiest_cubby(store.envelopes, store.quizzes),
         "stats": compute_stats(store.envelopes, store.quizzes),
@@ -571,6 +572,65 @@ def api_scele_disconnect():
     session.pop("scele_base_url", None)
     return jsonify({"state": build_state_payload(user)})
 
+# ---------------------------------------------------------------------------
+# Misplaced File Location Reports (Submit: All Users | Review/Update: Asdos Only)
+# ---------------------------------------------------------------------------
+@app.post("/api/reports")
+def api_create_location_report():
+    """Allow any authenticated user to report a misplaced envelope/quiz for TA review."""
+    user, err = _require_user()
+    if err:
+        return err
+
+    data = request.get_json(silent=True) or {}
+    item_name = str(data.get("itemName", "")).strip()
+    found_cubby = str(data.get("foundCubby", "")).strip().upper()
+    suggested_cubby = str(data.get("suggestedCubby", "")).strip().upper()
+    note = str(data.get("note", "")).strip()
+    target_type = str(data.get("targetType", "manual")).strip()
+    target_id = str(data.get("targetId", "")).strip() or None
+
+    try:
+        report = store.create_location_report(
+            user=user,
+            item_name=item_name,
+            found_cubby=found_cubby,
+            suggested_cubby=suggested_cubby,
+            note=note,
+            target_type=target_type,
+            target_id=target_id,
+        )
+    except ValueError as exc:
+        return jsonify({"error": str(exc)}), 400
+
+    return jsonify({"report": report, "state": build_state_payload(user)}), 201
+
+
+@app.post("/api/reports/<report_id>/review")
+def api_review_location_report(report_id: str):
+    """Allow only SSO Asdos to approve (and update official location) or reject a report."""
+    user, err = _require_asdos()
+    if err:
+        return err
+
+    data = request.get_json(silent=True) or {}
+    action = str(data.get("action", "")).strip().lower()
+    approved_cubby = str(data.get("approvedCubby", "")).strip().upper() or None
+
+    try:
+        updated = store.review_location_report(
+            report_id=report_id,
+            ta_user=user,
+            action=action,
+            approved_cubby=approved_cubby,
+        )
+    except ValueError as exc:
+        return jsonify({"error": str(exc)}), 400
+
+    if not updated:
+        return jsonify({"error": "Laporan lokasi tidak ditemukan."}), 404
+
+    return jsonify({"report": updated, "state": build_state_payload(user)})
 
 if __name__ == "__main__":
     app.run(debug=True, port=5000)

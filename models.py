@@ -241,6 +241,42 @@ class Notification:
             "read": self.read,
         }
 
+@dataclass
+class LocationReport:
+    """A user report for a misplaced envelope or quiz sheet awaiting TA review."""
+
+    id: str
+    target_type: str  # "envelope", "quiz", or "manual"
+    target_id: str | None
+    item_name: str
+    found_cubby: str
+    suggested_cubby: str
+    note: str
+    reporter_name: str
+    reporter_npm: str
+    status: str = "pending"  # "pending", "approved", "rejected"
+    date_added: str = ""
+    reviewed_by: str | None = None
+    reviewed_at: str | None = None
+    final_cubby: str | None = None
+
+    def to_dict(self) -> dict:
+        return {
+            "id": self.id,
+            "targetType": self.target_type,
+            "targetId": self.target_id,
+            "itemName": self.item_name,
+            "foundCubby": self.found_cubby,
+            "suggestedCubby": self.suggested_cubby,
+            "note": self.note,
+            "reporterName": self.reporter_name,
+            "reporterNpm": self.reporter_npm,
+            "status": self.status,
+            "dateAdded": self.date_added,
+            "reviewedBy": self.reviewed_by,
+            "reviewedAt": self.reviewed_at,
+            "finalCubby": self.final_cubby,
+        }
 
 def suggest_emptiest_cubby(envelopes: list[dict], quizzes: list[dict]) -> str:
     """Recommend the least-crowded cubby ID (tie-breaking by row then column)."""
