@@ -53,12 +53,12 @@
     <!-- TOP HEADER                                                            -->
     <!-- ===================================================================== -->
     <header class="bg-white/90 backdrop-blur-sm border-b border-slate-200 sticky top-0 z-30">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-4">
 
             <!-- Brand Mark & Title -->
-            <div class="flex items-center gap-3 min-w-0">
-                <div class="w-9 h-9 rounded-xl bg-slate-900 text-white flex items-center justify-center shrink-0 shadow-sm">
-                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-slate-900 text-white flex items-center justify-center shrink-0 shadow-sm">
+                    <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                         <rect x="3" y="3" width="18" height="18" rx="3" stroke="currentColor" stroke-width="1.8"/>
                         <line x1="3" y1="9" x2="21" y2="9" stroke="currentColor" stroke-width="1.6"/>
                         <line x1="3" y1="15" x2="21" y2="15" stroke="currentColor" stroke-width="1.6"/>
@@ -80,10 +80,10 @@
             </div>
 
             <!-- Right Actions & Session -->
-            <div class="flex items-center gap-2 shrink-0">
+            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
                 <!-- Notification Bell -->
                 <button id="btn-notif-bell" type="button" onclick="toggleNotificationPanel()" title="Notifikasi Kuis"
-                    class="hidden relative items-center gap-1.5 px-2.5 py-2 bg-white hover:bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium text-slate-700 transition-colors cursor-pointer">
+                    class="hidden relative items-center gap-1.5 px-2 py-1.5 sm:px-2.5 sm:py-2 bg-white hover:bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium text-slate-700 transition-colors cursor-pointer">
                     <svg class="w-4 h-4 text-slate-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0" />
                     </svg>
@@ -93,32 +93,51 @@
 
                 <!-- Asdos Primary CTA -->
                 <button id="btn-add-rack-item" type="button" onclick="openInputModal('envelope')"
-                    class="hidden items-center gap-1.5 px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-lg shadow-sm transition-colors cursor-pointer">
+                    class="hidden items-center gap-1 sm:gap-1.5 px-2.5 py-1.5 sm:px-3.5 sm:py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-lg shadow-sm transition-colors cursor-pointer">
                     <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
                     </svg>
-                    <span>Taruh Berkas</span>
+                    <span class="sm:hidden">Taruh</span>
+                    <span class="hidden sm:inline">Taruh Berkas</span>
                 </button>
 
-                <!-- Active User Session Chip -->
+                <!-- Active User Session Chip (Desktop md+) -->
                 <div id="user-session-badge" class="hidden items-center gap-2.5 pl-3 pr-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg">
                     <div class="text-right leading-tight">
                         <div class="flex items-center justify-end gap-1.5">
-                            <span id="nav-user-name" class="text-xs font-semibold text-slate-900 truncate max-w-[120px] sm:max-w-[160px]">User</span>
+                            <span id="nav-user-name" class="text-xs font-semibold text-slate-900 truncate max-w-[140px] lg:max-w-[160px]">User</span>
                             <span id="nav-user-role-pill" class="px-1.5 py-0.5 text-[10px] font-semibold bg-blue-50 text-blue-700 border border-blue-200 rounded-md">ASDOS</span>
                         </div>
-                        <p id="nav-user-npm" class="hidden sm:block text-[10px] font-mono text-slate-500 mt-0.5">2306214509 • SSO UI</p>
+                        <p id="nav-user-npm" class="text-[10px] font-mono text-slate-500 mt-0.5">2306214509 • SSO UI</p>
                     </div>
                 </div>
 
-                <!-- Quiet Utility Actions -->
+                <!-- Quiet Utility Actions (Desktop md+; Mobile uses sub-bar or inline Reset when logged out) -->
                 <button type="button" onclick="resetDemoData()" title="Reset ke data demo awal"
-                    class="px-2.5 py-2 text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded-lg text-xs font-medium transition-colors cursor-pointer">
+                    class="hidden md:inline-flex px-2.5 py-2 text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded-lg text-xs font-medium transition-colors cursor-pointer">
                     Reset
                 </button>
 
                 <button id="btn-logout-sso" type="button" onclick="logoutSso()"
                     class="hidden items-center justify-center px-2.5 py-2 text-slate-500 hover:text-red-600 hover:bg-red-50 rounded-lg text-xs font-medium transition-colors cursor-pointer">
+                    Keluar
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Session Sub-Bar (<md, shown when logged in) -->
+        <div id="mobile-user-bar" class="hidden md:hidden border-t border-slate-100 bg-slate-50/90 px-3 py-1.5 items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5 min-w-0">
+                <span id="mobile-nav-user-name" class="text-xs font-semibold text-slate-800 truncate">User</span>
+                <span id="mobile-nav-user-role-pill" class="px-1.5 py-0.5 text-[10px] font-semibold bg-blue-50 text-blue-700 border border-blue-200 rounded-md shrink-0">ASDOS</span>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+                <button type="button" onclick="resetDemoData()"
+                    class="px-2 py-1 text-[11px] font-medium text-slate-500 hover:text-slate-900 rounded-md cursor-pointer">
+                    Reset
+                </button>
+                <button type="button" onclick="logoutSso()"
+                    class="px-2 py-1 text-[11px] font-medium text-red-600 hover:bg-red-50 rounded-md cursor-pointer">
                     Keluar
                 </button>
             </div>
@@ -157,23 +176,23 @@
 
         <!-- 0.5. Integrated Workspace Segmented Bar (Mahasiswa, Asdos, or Dual-Role) -->
         <div id="ta-workspace-tabs" class="hidden flex-wrap items-center justify-between gap-3">
-            <nav aria-label="Navigasi Workspace" class="inline-flex flex-wrap items-center bg-slate-100 p-1 rounded-xl border border-slate-200/80 gap-1">
+            <nav aria-label="Navigasi Workspace" class="w-full sm:w-auto overflow-x-auto flex flex-nowrap sm:inline-flex sm:flex-wrap items-center bg-slate-100 p-1 rounded-xl border border-slate-200/80 gap-1">
                 <button id="ta-tab-rack" type="button" onclick="switchMainTab('rack')"
-                    class="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-white text-slate-900 shadow-sm rounded-lg text-xs font-semibold transition-all cursor-pointer">
+                    class="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 bg-white text-slate-900 shadow-sm rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 transition-all cursor-pointer">
                     <span id="ta-tab-rack-label">Rak &amp; Sinkron</span>
                 </button>
                 <button id="tab-my-quizzes" type="button" onclick="switchMainTab('my-quizzes')"
-                    class="hidden items-center gap-1.5 px-3.5 py-1.5 text-slate-600 hover:text-slate-900 rounded-lg text-xs font-medium transition-all cursor-pointer">
+                    class="hidden items-center gap-1.5 px-3 sm:px-3.5 py-1.5 text-slate-600 hover:text-slate-900 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 transition-all cursor-pointer">
                     <span>Kuis Saya</span>
                     <span id="my-quizzes-badge" class="px-1.5 py-0.5 bg-emerald-100 text-emerald-700 rounded-full text-[10px] font-mono font-semibold">0</span>
                 </button>
                 <button id="ta-tab-scele" type="button" onclick="switchMainTab('scele')"
-                    class="hidden items-center gap-1.5 px-3.5 py-1.5 text-slate-600 hover:text-slate-900 rounded-lg text-xs font-medium transition-all cursor-pointer">
+                    class="hidden items-center gap-1.5 px-3 sm:px-3.5 py-1.5 text-slate-600 hover:text-slate-900 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 transition-all cursor-pointer">
                     <span>Sinkron SCELE</span>
                     <span id="ta-scele-status-pill" class="px-1.5 py-0.5 bg-slate-200 text-slate-600 rounded-full text-[10px] font-mono font-semibold">Offline</span>
                 </button>
                 <button id="ta-tab-sent" type="button" onclick="switchMainTab('sent')"
-                    class="hidden items-center gap-1.5 px-3.5 py-1.5 text-slate-600 hover:text-slate-900 rounded-lg text-xs font-medium transition-all cursor-pointer">
+                    class="hidden items-center gap-1.5 px-3 sm:px-3.5 py-1.5 text-slate-600 hover:text-slate-900 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 transition-all cursor-pointer">
                     <span>Riwayat Kirim</span>
                     <span id="ta-sent-badge" class="px-1.5 py-0.5 bg-slate-200 text-slate-700 rounded-full text-[10px] font-mono font-semibold">0</span>
                 </button>
@@ -261,8 +280,8 @@
                     </div>
 
                     <!-- Subtle Recessed Cabinet Frame (Strictly 15 Cubby Cells with Top-Left Coordinate Icon Only) -->
-                    <div class="bg-slate-100/80 border border-slate-200/90 rounded-2xl p-3 sm:p-4">
-                        <div id="cartoon-rack-rows" class="grid grid-cols-3 gap-2.5 sm:gap-3"></div>
+                    <div class="bg-slate-100/80 border border-slate-200/90 rounded-2xl p-2 sm:p-4">
+                        <div id="cartoon-rack-rows" class="grid grid-cols-3 gap-2 sm:gap-3"></div>
                     </div>
                 </section>
             </div>
@@ -296,7 +315,7 @@
                                 <span>Offline</span>
                             </span>
                             <button id="btn-toggle-scele-expand" type="button" onclick="toggleSceleFullView()" title="Perluas / Perkecil panel Sinkron SCELE"
-                                class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 transition-colors cursor-pointer">
+                                class="hidden lg:inline-flex p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 transition-colors cursor-pointer">
                                 <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 3.75v4.5m0-4.5h4.5m-4.5 0L9 9M3.75 20.25v-4.5m0 4.5h4.5m-4.5 0L9 15M20.25 3.75h-4.5m4.5 0v4.5m0-4.5L15 9m5.25 11.25h-4.5m4.5 0v-4.5m0 4.5L15 15" />
                                 </svg>
@@ -746,25 +765,29 @@
     <!-- ===================================================================== -->
     <div id="input-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/45 backdrop-blur-sm overflow-y-auto">
         <div class="bg-white border border-slate-200 rounded-2xl max-w-3xl w-full shadow-2xl overflow-hidden my-auto max-h-[90vh] flex flex-col">
-            <div class="px-5 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 shrink-0">
-                <div class="min-w-0">
-                    <h3 class="text-base font-bold text-slate-900">Taruh Berkas ke Rak</h3>
-                    <p id="input-modal-ta-subtitle" class="text-xs text-slate-500 mt-0.5 truncate">Pilih kelas &amp; centang mahasiswa yang kuisnya sudah dinilai</p>
+            <div class="px-4 sm:px-5 py-3.5 sm:py-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 shrink-0">
+                <div class="flex items-start justify-between gap-2 min-w-0">
+                    <div class="min-w-0">
+                        <h3 class="text-base font-bold text-slate-900">Taruh Berkas ke Rak</h3>
+                        <p id="input-modal-ta-subtitle" class="text-xs text-slate-500 mt-0.5 truncate">Pilih kelas &amp; centang mahasiswa yang kuisnya sudah dinilai</p>
+                    </div>
+                    <button type="button" onclick="closeInputModal()"
+                        class="sm:hidden w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 font-semibold shrink-0 cursor-pointer">✕</button>
                 </div>
 
                 <div class="flex items-center gap-2.5 shrink-0">
-                    <div class="inline-flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200/80 gap-0.5">
+                    <div class="w-full sm:w-auto flex sm:inline-flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200/80 gap-0.5">
                         <button type="button" id="tab-envelope" onclick="switchInputTab('envelope')"
-                            class="px-3 py-1 text-xs font-semibold rounded-lg bg-white text-slate-900 shadow-sm cursor-pointer">
+                            class="flex-1 sm:flex-initial px-3 py-1 text-xs font-semibold rounded-lg bg-white text-slate-900 shadow-sm cursor-pointer">
                             Amplop / Map
                         </button>
                         <button type="button" id="tab-loose" onclick="switchInputTab('loose')"
-                            class="px-3 py-1 text-xs font-medium rounded-lg text-slate-600 hover:text-slate-900 cursor-pointer">
+                            class="flex-1 sm:flex-initial px-3 py-1 text-xs font-medium rounded-lg text-slate-600 hover:text-slate-900 cursor-pointer">
                             Kertas Lepas
                         </button>
                     </div>
                     <button type="button" onclick="closeInputModal()"
-                        class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 font-semibold cursor-pointer">✕</button>
+                        class="hidden sm:inline-flex items-center justify-center w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 font-semibold cursor-pointer">✕</button>
                 </div>
             </div>
 
@@ -849,7 +872,7 @@
 
                         <div class="flex flex-wrap items-center gap-1.5">
                             <select id="env-group-filter" onchange="onEnvGroupFilterChange()"
-                                class="px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-medium text-slate-800 focus:outline-none focus:border-blue-500 cursor-pointer max-w-[175px]">
+                                class="w-full sm:w-auto sm:max-w-[175px] px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-medium text-slate-800 focus:outline-none focus:border-blue-500 cursor-pointer">
                                 <option value="">Semua Grup</option>
                             </select>
                             <input type="text" id="env-student-filter" oninput="renderEnvStudentChecklist()" placeholder="Filter nama / NPM..."
@@ -947,7 +970,7 @@
     <!-- ===================================================================== -->
     <!-- TOAST NOTIFICATION CONTAINER                                          -->
     <!-- ===================================================================== -->
-    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+    <div id="toast-container" class="fixed bottom-4 inset-x-4 sm:inset-x-auto sm:bottom-5 sm:right-5 z-50 flex flex-col gap-2 sm:max-w-sm sm:w-full pointer-events-none"></div>
 
     <!-- ===================================================================== -->
     <!-- APPLICATION LOGIC (JAVASCRIPT)                                        -->
@@ -1187,6 +1210,9 @@
 
         function updateAuthUI() {
             const sessionBadge = document.getElementById('user-session-badge');
+            const mobileUserBar = document.getElementById('mobile-user-bar');
+            const mobileUserName = document.getElementById('mobile-nav-user-name');
+            const mobileRolePill = document.getElementById('mobile-nav-user-role-pill');
             const notifBell = document.getElementById('btn-notif-bell');
             const addBtn = document.getElementById('btn-add-rack-item');
             const logoutBtn = document.getElementById('btn-logout-sso');
@@ -1196,13 +1222,17 @@
 
             if (!currentUser) {
                 sessionBadge.classList.add('hidden');
-                sessionBadge.classList.remove('flex');
+                sessionBadge.classList.remove('md:flex');
+                if (mobileUserBar) {
+                    mobileUserBar.classList.add('hidden');
+                    mobileUserBar.classList.remove('flex');
+                }
                 notifBell.classList.add('hidden');
                 notifBell.classList.remove('inline-flex');
                 addBtn.classList.add('hidden');
                 addBtn.classList.remove('inline-flex');
                 logoutBtn.classList.add('hidden');
-                logoutBtn.classList.remove('inline-flex');
+                logoutBtn.classList.remove('md:inline-flex');
                 drawerAddDesktop.classList.add('hidden');
                 drawerAddDesktop.classList.remove('sm:inline-flex');
                 drawerAddMobile.classList.add('hidden');
@@ -1214,20 +1244,28 @@
                 return;
             }
 
-            sessionBadge.classList.remove('hidden');
-            sessionBadge.classList.add('flex');
+            sessionBadge.classList.add('hidden', 'md:flex');
+            if (mobileUserBar) {
+                mobileUserBar.classList.remove('hidden');
+                mobileUserBar.classList.add('flex');
+            }
             notifBell.classList.remove('hidden');
             notifBell.classList.add('inline-flex');
-            logoutBtn.classList.remove('hidden');
-            logoutBtn.classList.add('inline-flex');
+            logoutBtn.classList.add('hidden', 'md:inline-flex');
 
             document.getElementById('nav-user-name').textContent = currentUser.name;
             document.getElementById('nav-user-npm').textContent = `${currentUser.npm} • ${currentUser.username}@ui.ac.id`;
+            if (mobileUserName) mobileUserName.textContent = currentUser.name;
 
             const rolePill = document.getElementById('nav-user-role-pill');
             if (isDualRole()) {
+                const dualCls = 'px-1.5 py-0.5 text-[10px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200 rounded-md';
                 rolePill.textContent = getRoleBadgeText();
-                rolePill.className = 'px-1.5 py-0.5 text-[10px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200 rounded-md';
+                rolePill.className = dualCls;
+                if (mobileRolePill) {
+                    mobileRolePill.textContent = getRoleBadgeText();
+                    mobileRolePill.className = `${dualCls} shrink-0`;
+                }
 
                 addBtn.classList.remove('hidden');
                 addBtn.classList.add('inline-flex');
@@ -1240,8 +1278,13 @@
                 roleHint.textContent = 'Akses Terintegrasi (Mhs + Asdos)';
                 populateTaClassDropdowns();
             } else if (isAsdos()) {
+                const taCls = 'px-1.5 py-0.5 text-[10px] font-semibold bg-blue-50 text-blue-700 border border-blue-200 rounded-md';
                 rolePill.textContent = getRoleBadgeText();
-                rolePill.className = 'px-1.5 py-0.5 text-[10px] font-semibold bg-blue-50 text-blue-700 border border-blue-200 rounded-md';
+                rolePill.className = taCls;
+                if (mobileRolePill) {
+                    mobileRolePill.textContent = getRoleBadgeText();
+                    mobileRolePill.className = `${taCls} shrink-0`;
+                }
 
                 addBtn.classList.remove('hidden');
                 addBtn.classList.add('inline-flex');
@@ -1254,8 +1297,13 @@
                 roleHint.textContent = 'Akses Asdos';
                 populateTaClassDropdowns();
             } else {
+                const mhsCls = 'px-1.5 py-0.5 text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-md';
                 rolePill.textContent = getRoleBadgeText();
-                rolePill.className = 'px-1.5 py-0.5 text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-md';
+                rolePill.className = mhsCls;
+                if (mobileRolePill) {
+                    mobileRolePill.textContent = getRoleBadgeText();
+                    mobileRolePill.className = `${mhsCls} shrink-0`;
+                }
 
                 addBtn.classList.add('hidden');
                 addBtn.classList.remove('inline-flex');
@@ -1451,34 +1499,36 @@
                             : 'bg-slate-200/80 text-slate-500');
 
                     const countHtml = isHighlighted
-                        ? `<span class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 text-[10px] font-semibold">${matchedList.length} cocok</span>`
+                        ? `<span class="px-1.5 sm:px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 text-[10px] font-semibold shrink-0">${matchedList.length} cocok</span>`
                         : (hasItems
-                            ? `<span class="text-[11px] font-mono text-slate-500">${cubbyEnvelopes.length} amp${cubbyLoose.length > 0 ? ` · ${cubbyLoose.length} lps` : ''}</span>`
+                            ? (cubbyLoose.length > 0
+                                ? `<span class="text-[10px] sm:text-[11px] font-mono text-slate-500 truncate"><span class="sm:hidden">${cubbyEnvelopes.length}a·${cubbyLoose.length}l</span><span class="hidden sm:inline">${cubbyEnvelopes.length} amp · ${cubbyLoose.length} lps</span></span>`
+                                : `<span class="text-[10px] sm:text-[11px] font-mono text-slate-500 truncate">${cubbyEnvelopes.length} amp</span>`)
                             : `<span class="text-[10px] font-medium text-slate-400">Kosong</span>`);
 
                     cellsHtml += `
                         <button type="button" onclick="openCubbyDrawer('${cubbyId}')"
-                            class="${slotStyle} relative h-32 sm:h-36 rounded-xl p-2.5 sm:p-3 flex flex-col justify-between text-left transition-all duration-150 focus:outline-none cursor-pointer group overflow-hidden">
+                            class="${slotStyle} relative h-28 sm:h-36 rounded-xl p-2 sm:p-3 flex flex-col justify-between text-left transition-all duration-150 focus:outline-none cursor-pointer group overflow-hidden">
 
                             <!-- Top-Left Coordinate Icon + Quiet Count -->
-                            <div class="flex items-center justify-between gap-1.5 w-full">
-                                <span class="px-2 py-0.5 rounded-md font-mono text-[11px] font-semibold tracking-tight ${badgeStyle}">
+                            <div class="flex items-center justify-between gap-1 w-full">
+                                <span class="px-1.5 sm:px-2 py-0.5 rounded-md font-mono text-[10px] sm:text-[11px] font-semibold tracking-tight shrink-0 ${badgeStyle}">
                                     ${cubbyId}
                                 </span>
                                 ${countHtml}
                             </div>
 
                             <!-- Center Clean Stack Preview -->
-                            <div class="flex-1 w-full flex flex-col justify-end items-center py-1.5">
+                            <div class="flex-1 w-full flex flex-col justify-end items-center py-1 sm:py-1.5">
                                 ${renderRealisticBrownEnvelopeStack(cubbyEnvelopes, cubbyLoose)}
                             </div>
 
                             <!-- Bottom Course Label & Subtle Hover Arrow -->
-                            <div class="w-full pt-1.5 border-t border-slate-100 flex items-center justify-between gap-1">
-                                <span class="text-[11px] font-medium ${hasItems ? 'text-slate-700' : 'text-slate-400'} truncate">
+                            <div class="w-full pt-1 sm:pt-1.5 border-t border-slate-100 flex items-center justify-between gap-1">
+                                <span class="text-[10px] sm:text-[11px] font-medium ${hasItems ? 'text-slate-700' : 'text-slate-400'} truncate">
                                     ${escapeHtml(courseSummary)}
                                 </span>
-                                <span class="text-xs font-semibold text-blue-600 opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
+                                <span class="hidden sm:inline text-xs font-semibold text-blue-600 opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
                                     &rarr;
                                 </span>
                             </div>
@@ -2528,8 +2578,8 @@
                     : 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-800 border border-slate-700 text-[11px] font-mono text-slate-300';
             }
 
-            const activeTabCls = 'inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-white text-slate-900 shadow-sm rounded-lg text-xs font-semibold transition-all cursor-pointer';
-            const inactiveTabCls = 'inline-flex items-center gap-1.5 px-3.5 py-1.5 text-slate-600 hover:text-slate-900 rounded-lg text-xs font-medium transition-all cursor-pointer';
+            const activeTabCls = 'inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 bg-white text-slate-900 shadow-sm rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 transition-all cursor-pointer';
+            const inactiveTabCls = 'inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 text-slate-600 hover:text-slate-900 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 transition-all cursor-pointer';
             const hiddenTabCls = 'hidden';
 
             if (tabRack) tabRack.className = activeMainTab === 'rack' ? activeTabCls : inactiveTabCls;
