@@ -448,6 +448,7 @@ def api_scele_import():
     class_name = str(data.get("className", "")).strip() or "SCELE"
     group_name = str(data.get("groupName", "")).strip()
     only_students = bool(data.get("onlyStudents", True))
+    selected_npms = data.get("selectedNpms")
 
     if not course_name:
         return jsonify({"error": "Nama mata kuliah wajib diisi."}), 400
@@ -462,8 +463,16 @@ def api_scele_import():
     except SceleError as exc:
         return jsonify({"error": str(exc)}), 400
 
-    if group_name:
+    if group_name == "__has_group__":
+        students = [s for s in students if s.get("groups")]
+    elif group_name == "__no_group__":
+        students = [s for s in students if not s.get("groups")]
+    elif group_name:
         students = [s for s in students if group_name in (s.get("groups") or [])]
+
+    if isinstance(selected_npms, list) and selected_npms:
+        npm_set = {str(n).strip() for n in selected_npms}
+        students = [s for s in students if s.get("npm") in npm_set]
 
     suffix = f"{course_id}-{group_name}" if group_name else str(course_id)
     class_id = slugify_class_id("scele", suffix)

@@ -438,24 +438,30 @@ class RackStore:
         source: str = "manual",
     ) -> dict:
         """Create or update a class roster in the store and persist to disk."""
-        clean_students = [
-            Student(
-                npm=str(s["npm"]).strip(),
-                name=str(s["name"]).strip(),
-                username=str(s.get("username", "")).strip(),
-            ).to_dict()
-            for s in students
-            if s.get("npm") and s.get("name")
-        ]
+        clean_students = []
+        for s in students:
+            if not (s.get("npm") and s.get("name")):
+                continue
+            clean_groups = [str(g).strip() for g in (s.get("groups") or []) if str(g).strip()]
+            clean_students.append(
+                Student(
+                    npm=str(s["npm"]).strip(),
+                    name=str(s["name"]).strip(),
+                    username=str(s.get("username", "")).strip(),
+                    groups=clean_groups,
+                ).to_dict()
+            )
         if not clean_students:
             raise ValueError("Daftar mahasiswa kosong — tidak ada baris valid untuk diimpor.")
 
+        all_groups = sorted({g for s in clean_students for g in (s.get("groups") or []) if g})
         roster = ClassRoster(
             id=class_id,
             course=course.strip(),
             class_name=class_name.strip(),
             label=f"{course.strip()} — {class_name.strip()}" if class_name.strip() else course.strip(),
             students=[Student(**s) for s in clean_students],
+            groups=all_groups,
         ).to_dict()
         roster["source"] = source
         self.class_rosters[class_id] = roster
@@ -497,8 +503,20 @@ class RackStore:
             if not username and name:
                 username = ".".join(name.lower().split()[:2])
 
+            raw_groups = normalized.get("groups") or normalized.get("group") or normalized.get("grup") or ""
+            parsed_groups = [
+                g.strip()
+                for g in raw_groups.replace(";", ",").split(",")
+                if g.strip()
+            ]
+
             if npm and name:
-                students.append({"npm": npm, "name": name, "username": username})
+                students.append({
+                    "npm": npm,
+                    "name": name,
+                    "username": username,
+                    "groups": parsed_groups,
+                })
 
         return self.upsert_class_roster(
             class_id=class_id,

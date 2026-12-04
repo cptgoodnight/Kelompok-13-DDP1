@@ -20,13 +20,17 @@ class Student:
     npm: str
     name: str
     username: str
+    groups: list[str] = field(default_factory=list)
 
     def to_dict(self) -> dict:
-        return {
+        data: dict = {
             "npm": self.npm,
             "name": self.name,
             "username": self.username,
         }
+        if self.groups:
+            data["groups"] = list(self.groups)
+        return data
 
 
 @dataclass
@@ -38,13 +42,20 @@ class ClassRoster:
     class_name: str
     label: str
     students: list[Student] = field(default_factory=list)
+    groups: list[str] = field(default_factory=list)
 
     def to_dict(self) -> dict:
+        all_groups = (
+            list(self.groups)
+            if self.groups
+            else sorted({g for s in self.students for g in (s.groups or []) if g})
+        )
         return {
             "id": self.id,
             "course": self.course,
             "className": self.class_name,
             "label": self.label,
+            "groups": all_groups,
             "students": [student.to_dict() for student in self.students],
         }
 
