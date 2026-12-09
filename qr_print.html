@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stiker QR Loker (A1–E3) — Rak-it! Pacil</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    {% if not has_server_qr %}
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+    {% endif %}
+    <style>
+        @media print {
+            .no-print { display: none !important; }
+            body { background: #ffffff !important; }
+            .qr-card { break-inside: avoid; page-break-inside: avoid; box-shadow: none !important; }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen">
+    <header class="no-print bg-white border-b border-slate-200 sticky top-0 z-20">
+        <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+            <div>
+                <h1 class="text-sm sm:text-base font-bold text-slate-900">Stiker QR Kompartemen Rak (A1–E3)</h1>
+                <p class="text-xs text-slate-500">Tempelkan di masing-masing loker untuk membuka daftar isi loker secara langsung.</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+                <a href="/"
+                    class="px-3 py-1.5 bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-semibold rounded-lg transition-colors">
+                    &larr; Kembali ke Rak
+                </a>
+                <button type="button" onclick="window.print()"
+                    class="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-lg shadow-sm transition-colors cursor-pointer">
+                    Cetak Stiker QR
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-5xl mx-auto px-4 py-6">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            {% for item in cubbies %}
+            <div class="qr-card bg-white border border-slate-200 rounded-2xl p-4 flex flex-col items-center text-center shadow-sm">
+                <div class="flex items-center justify-between w-full mb-2">
+                    <span class="px-2.5 py-0.5 bg-slate-900 text-white font-mono text-xs font-bold rounded-md">
+                        Loker {{ item.cubby }}
+                    </span>
+                    <span class="text-[11px] font-medium text-slate-500">Rak-it! Pacil</span>
+                </div>
+
+                {% if has_server_qr %}
+                <img src="/api/qr/{{ item.cubby }}.png" alt="QR Loker {{ item.cubby }}"
+                     class="w-36 h-36 object-contain my-2 border border-slate-100 rounded-lg p-1 bg-white">
+                {% else %}
+                <div id="qr-{{ item.cubby }}" class="qr-target my-2 p-2 bg-white border border-slate-100 rounded-lg"
+                     data-url="{{ item.url }}"></div>
+                {% endif %}
+
+                <a href="/slot/{{ item.cubby }}" class="text-[11px] font-mono text-blue-600 hover:underline break-all mt-1">
+                    {{ item.url }}
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </main>
+
+    {% if not has_server_qr %}
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            if (typeof QRCode !== 'function') return;
+            document.querySelectorAll('.qr-target').forEach(el => {
+                const url = el.getAttribute('data-url');
+                if (!url) return;
+                new QRCode(el, {
+                    text: url,
+                    width: 136,
+                    height: 136,
+                    colorDark: '#0F172A',
+                    colorLight: '#FFFFFF',
+                    correctLevel: QRCode.CorrectLevel.M
+                });
+            });
+        });
+    </script>
+    {% endif %}
+</body>
+</html>

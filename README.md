@@ -4,10 +4,10 @@ Sistem pelacak berkas & kertas kuis fisik Sekretariat Fasilkom UI berbasis **Pyt
 
 ## Struktur Modul (Pembagian 4 Anggota)
 
-- `models.py` *(Anggota 1)* — Model data (`Student`, `ClassRoster`, `User`, `Envelope`, `QuizRecord`, `Notification`), koordinat rak `A1`–`E3`, rekomendasi loker paling kosong, dan statistik.
-- `storage.py` *(Anggota 2)* — Penyimpanan lokal `data/store.json`, roster kelas, CRUD amplop/kertas lepas, query notifikasi, dan impor roster CSV SCELE.
-- `auth.py`, `notifications.py`, `qr_utils.py`, `scele.py` *(Anggota 3)* — Login demo & CAS 2.0 SSO UI (`sso.ui.ac.id/cas2/`), sistem notifikasi modular (`Notifier`), generator QR kompartemen, dan klien Moodle Web Services SCELE (`scele.cs.ui.ac.id`).
-- `app.py` & `templates/index.html` *(Anggota 4)* — Server Flask, REST API, deep link QR (`/slot/C2`), dan antarmuka web.
+- `models.py` *(Anggota 1)* — Model data (`Student`, `ClassRoster`, `User`, `Envelope`, `QuizRecord`, `Notification`, `LocationReport`), koordinat rak `A1`–`E3`, rekomendasi loker paling kosong, dan statistik.
+- `storage.py` *(Anggota 2)* — Penyimpanan lokal `data/store.json` (atomic write + lock), roster kelas, CRUD amplop/kertas lepas, pindah/hapus berkas & batalkan pengambilan, query notifikasi, dan impor roster CSV SCELE.
+- `auth.py`, `notifications.py`, `qr_utils.py`, `scele.py` *(Anggota 3)* — Login demo & CAS 2.0 SSO UI (`sso.ui.ac.id/cas2/`), sistem notifikasi modular (`Notifier`), generator & lembar cetak QR kompartemen (`/qr`), dan klien Moodle Web Services SCELE (`scele.cs.ui.ac.id`).
+- `app.py`, `templates/index.html`, `templates/qr_print.html` *(Anggota 4)* — Server Flask, REST API, deep link QR (`/slot/C2`), lembar cetak stiker QR (`/qr`), dan antarmuka web.
 
 ## Cara Menjalankan (Windows PowerShell)
 
@@ -16,12 +16,12 @@ Sistem pelacak berkas & kertas kuis fisik Sekretariat Fasilkom UI berbasis **Pyt
    git clone https://github.com/cptgoodnight/Kelompok-13-DDP1.git
    cd Kelompok-13-DDP1
    ```
-   *(Atau `cd`.\.venv\Sc ke lokasi folder tempat kamu menyimpan repo ini.)*
+   *(Atau `cd` ke lokasi folder tempat kamu menyimpan repo ini.)*
 
 2. Buat virtual environment dan pasang dependensi (cukup sekali saat setup awal):
    ```powershell
    python -m venv .venv
-   ripts\pip.exe install -r requirements.txt
+   .\.venv\Scripts\pip.exe install -r requirements.txt
    ```
    > Jika `python` mengarah ke alias Microsoft Store, gunakan path Python langsung (misal `C:\Users\<user>\AppData\Local\Python\pythoncore-3.14-64\python.exe -m venv .venv`).
 
@@ -34,6 +34,7 @@ Sistem pelacak berkas & kertas kuis fisik Sekretariat Fasilkom UI berbasis **Pyt
 4. Buka di browser:
    - Halaman utama: `http://127.0.0.1:5000`
    - Deep link QR kompartemen (contoh loker `C2`): `http://127.0.0.1:5000/slot/C2`
+   - Lembar cetak stiker QR semua loker (`A1`–`E3`): `http://127.0.0.1:5000/qr`
 
 ## Akun Simulasi Cepat (Demo SSO UI)
 
@@ -47,3 +48,10 @@ Sistem pelacak berkas & kertas kuis fisik Sekretariat Fasilkom UI berbasis **Pyt
 - `SCELE_WS_SERVICE` — Default `moodle_mobile_app`.
 - `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` — Mengaktifkan pengiriman email asli via `smtplib` (tanpa ini, email disimulasikan di log terminal).
 - `NOTIFY_WEBHOOK_URL` — URL webhook Discord/Telegram untuk notifikasi.
+- `FLASK_DEBUG=1` — Mengaktifkan mode debug Flask (default `0`).
+
+## Menjalankan Tes Otomatis
+
+```powershell
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+```
