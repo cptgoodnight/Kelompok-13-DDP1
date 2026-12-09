@@ -13,6 +13,9 @@
     <!-- Tailwind CSS v3 -->
     <script src="https://cdn.tailwindcss.com"></script>
 
+    <!-- Client-side QR Code Generator for Shareable Rack QR & Link Modal -->
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+
     <script>
         tailwind.config = {
             theme: {
@@ -735,6 +738,14 @@
                 </div>
 
                 <div class="flex items-center gap-2">
+                    <button id="drawer-btn-share-qr" type="button" onclick="openQrShareForCurrentDrawer()" title="Bagikan QR & Link langsung ke loker ini"
+                        class="inline-flex items-center gap-1.5 px-2.5 py-1.5 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-semibold rounded-lg transition-colors cursor-pointer">
+                        <svg class="w-3.5 h-3.5 text-slate-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 4.875c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5A1.125 1.125 0 013.75 9.375v-4.5zM3.75 14.625c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5a1.125 1.125 0 01-1.125-1.125v-4.5zM13.5 4.875c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5A1.125 1.125 0 0113.5 9.375v-4.5z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 14.625h2.25v2.25H13.5v-2.25zm3.75 0h2.25v2.25h-2.25v-2.25zm-3.75 3.75h2.25v2.25H13.5v-2.25zm3.75 0h2.25v2.25h-2.25v-2.25z" />
+                        </svg>
+                        <span class="hidden sm:inline">QR &amp; Link</span>
+                    </button>
                     <button id="drawer-btn-add-cubby" type="button" onclick="openInputForCurrentCubby()"
                         class="hidden items-center gap-1.5 px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-lg shadow-sm transition-colors cursor-pointer">
                         + Taruh di Loker Ini
@@ -1133,6 +1144,69 @@
         </div>
     </div>
     <!-- ===================================================================== -->
+    <!-- MODAL 5: BAGIKAN QR & LINK LOKER (ASDOS -> MAHASISWA)                 -->
+    <!-- ===================================================================== -->
+    <div id="qr-share-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm overflow-y-auto">
+        <div class="bg-white border border-slate-200 rounded-2xl max-w-md w-full shadow-2xl overflow-hidden my-auto">
+            <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <span id="qr-share-cubby-badge" class="px-2.5 py-1 bg-slate-900 text-white font-mono text-xs font-bold rounded-lg shrink-0">
+                        Loker A1
+                    </span>
+                    <div class="min-w-0">
+                        <h3 class="text-sm font-bold text-slate-900 truncate">Bagikan QR &amp; Link Loker</h3>
+                        <p id="qr-share-subtitle" class="text-xs text-slate-500 truncate">Sebarkan ke mahasiswa agar langsung menuju loker ini</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeQrShareModal()"
+                    class="w-8 h-8 flex items-center justify-center bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-lg text-sm font-semibold transition-colors cursor-pointer shrink-0" title="Tutup">
+                    ✕
+                </button>
+            </div>
+
+            <div class="p-5 space-y-4">
+                <div class="flex flex-col items-center justify-center bg-slate-50 border border-slate-200 rounded-xl p-4">
+                    <div id="qr-share-canvas" class="p-2.5 bg-white border border-slate-200 rounded-xl shadow-xs"></div>
+                    <p id="qr-share-caption" class="text-xs font-medium text-slate-600 mt-2.5 text-center">
+                        Scan QR atau buka link di bawah untuk langsung membuka loker.
+                    </p>
+                </div>
+
+                <div>
+                    <label for="qr-share-url" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                        Link Langsung ke Loker
+                    </label>
+                    <div class="flex items-center gap-2">
+                        <input id="qr-share-url" type="text" readonly
+                            class="flex-1 min-w-0 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono text-slate-800 focus:outline-none">
+                        <button type="button" onclick="copyShareQrLink()"
+                            class="px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-xl shadow-sm transition-colors cursor-pointer shrink-0">
+                            Salin Link
+                        </button>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+                    <a id="qr-share-open-link" href="/slot/A1"
+                        class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold rounded-lg transition-colors">
+                        Buka Link Loker &rarr;
+                    </a>
+                    <div class="flex items-center gap-2">
+                        <a id="qr-share-print-link" href="/qr" target="_blank" rel="noopener"
+                            class="px-3 py-1.5 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-semibold rounded-lg transition-colors">
+                            Cetak QR
+                        </a>
+                        <button type="button" onclick="closeQrShareModal()"
+                            class="px-3.5 py-1.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold rounded-lg transition-colors cursor-pointer">
+                            Selesai
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
     <!-- TOAST NOTIFICATION CONTAINER                                          -->
     <!-- ===================================================================== -->
     <div id="toast-container" class="fixed bottom-4 inset-x-4 sm:inset-x-auto sm:bottom-5 sm:right-5 z-50 flex flex-col gap-2 sm:max-w-sm sm:w-full pointer-events-none"></div>
@@ -1142,6 +1216,7 @@
     <!-- ===================================================================== -->
     <script>
         const INITIAL_CUBBY = {{ initial_cubby | tojson }};
+        const INITIAL_ENVELOPE = {{ initial_envelope | tojson }};
         const REAL_SSO_ENABLED = {{ real_sso_enabled | tojson }};
 
         const ROWS = ['A', 'B', 'C', 'D', 'E'];
@@ -1222,13 +1297,21 @@
             populateCubbyDropdowns();
         }
 
+        function openInitialDeepLinkIfNeeded() {
+            if (!INITIAL_CUBBY || initialCubbyOpened) return;
+            initialCubbyOpened = true;
+            openCubbyDrawer(INITIAL_CUBBY);
+            if (INITIAL_ENVELOPE && envelopes.some(e => e.id === INITIAL_ENVELOPE)) {
+                openEnvelopeInsideDrawer(INITIAL_ENVELOPE);
+            }
+        }
+
         function maybeHandleInitialEntry() {
             if (!stateLoaded) return;
             if (!currentUser) {
                 openSsoLoginModal();
-            } else if (INITIAL_CUBBY && !initialCubbyOpened) {
-                initialCubbyOpened = true;
-                openCubbyDrawer(INITIAL_CUBBY);
+            } else {
+                openInitialDeepLinkIfNeeded();
             }
         }
 
@@ -1245,6 +1328,7 @@
                     closePickupModal();
                     closeInputModal();
                     closeReportModal();
+                    closeQrShareModal();
                     dismissWelcomeOverlay();
                 }
             });
@@ -1338,10 +1422,7 @@
                 updateAuthUI();
                 renderAll();
 
-                if (INITIAL_CUBBY && !initialCubbyOpened) {
-                    initialCubbyOpened = true;
-                    openCubbyDrawer(INITIAL_CUBBY);
-                }
+                openInitialDeepLinkIfNeeded();
 
                 const roleToastLabel = isDualRole()
                     ? 'MAHASISWA + ASDOS'
@@ -2613,6 +2694,7 @@
                     `${folderType} Ditaruh di Loker ${cubby}`,
                     `${roster.label} — ${res.addedCount} kuis dinilai${skippedSummary}${notifSummary}`
                 );
+                openQrShareModal(cubby, res.envelope?.id || '', `${roster.label} — ${quizName}`);
             } catch (err) {
                 showToast('Gagal Menyimpan Amplop', err.message);
             }
@@ -2656,8 +2738,96 @@
                     'Kertas Lepas Ditambahkan',
                     `Kuis ${res.quiz.studentName} (${res.quiz.course}) ditaruh di Loker ${cubby}${notifyEnabled ? ' • Notif terkirim.' : '.'}`
                 );
+                openQrShareModal(cubby, '', `Kertas Lepas ${res.quiz.studentName} — ${res.quiz.course}`);
             } catch (err) {
                 showToast('Gagal Menyimpan Kertas Lepas', err.message);
+            }
+        }
+
+        // =====================================================================
+        // SHAREABLE QR CODE & DIRECT RACK LINK MODAL
+        // =====================================================================
+        function buildCubbyShareUrl(cubbyId, envelopeId = '') {
+            const cleanCubby = String(cubbyId || 'A1').trim().toUpperCase();
+            const base = `${window.location.origin}/slot/${encodeURIComponent(cleanCubby)}`;
+            return envelopeId ? `${base}?envelope=${encodeURIComponent(envelopeId)}` : base;
+        }
+
+        function openQrShareModal(cubbyId, envelopeId = '', label = '') {
+            const modal = document.getElementById('qr-share-modal');
+            const badge = document.getElementById('qr-share-cubby-badge');
+            const subtitle = document.getElementById('qr-share-subtitle');
+            const caption = document.getElementById('qr-share-caption');
+            const urlInput = document.getElementById('qr-share-url');
+            const openLink = document.getElementById('qr-share-open-link');
+            const printLink = document.getElementById('qr-share-print-link');
+            const canvasWrap = document.getElementById('qr-share-canvas');
+            if (!modal || !urlInput || !canvasWrap) return;
+
+            const cleanCubby = String(cubbyId || 'A1').trim().toUpperCase();
+            const shareUrl = buildCubbyShareUrl(cleanCubby, envelopeId);
+
+            if (badge) badge.textContent = `Loker ${cleanCubby}`;
+            if (subtitle) subtitle.textContent = label || `Link langsung menuju isi Loker ${cleanCubby}`;
+            if (caption) {
+                caption.textContent = envelopeId
+                    ? `Scan QR atau buka link ini untuk langsung membuka amplop di Loker ${cleanCubby}.`
+                    : `Scan QR atau buka link ini untuk langsung membuka Loker ${cleanCubby}.`;
+            }
+
+            urlInput.value = shareUrl;
+            if (openLink) openLink.href = shareUrl;
+            if (printLink) printLink.href = `/qr?cubby=${encodeURIComponent(cleanCubby)}`;
+
+            canvasWrap.innerHTML = '';
+            if (typeof QRCode === 'function') {
+                new QRCode(canvasWrap, {
+                    text: shareUrl,
+                    width: 176,
+                    height: 176,
+                    colorDark: '#0F172A',
+                    colorLight: '#FFFFFF',
+                    correctLevel: QRCode.CorrectLevel.M
+                });
+            } else {
+                const img = document.createElement('img');
+                img.src = `/api/qr/${encodeURIComponent(cleanCubby)}.png${envelopeId ? `?envelope=${encodeURIComponent(envelopeId)}` : ''}`;
+                img.alt = `QR Loker ${cleanCubby}`;
+                img.className = 'w-44 h-44 object-contain';
+                canvasWrap.appendChild(img);
+            }
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function openQrShareForCurrentDrawer() {
+            if (!activeCubbyId) return;
+            const env = activeEnvelopeId ? envelopes.find(e => e.id === activeEnvelopeId) : null;
+            openQrShareModal(
+                activeCubbyId,
+                env ? env.id : '',
+                env ? env.label : `Isi Loker ${activeCubbyId}`
+            );
+        }
+
+        function closeQrShareModal() {
+            const modal = document.getElementById('qr-share-modal');
+            if (!modal) return;
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        async function copyShareQrLink() {
+            const urlInput = document.getElementById('qr-share-url');
+            if (!urlInput || !urlInput.value) return;
+            try {
+                await navigator.clipboard.writeText(urlInput.value);
+                showToast('Link Loker Disalin', 'Link langsung ke loker sudah disalin dan siap dibagikan ke mahasiswa.');
+            } catch (_) {
+                urlInput.select();
+                document.execCommand('copy');
+                showToast('Link Loker Disalin', 'Link langsung ke loker sudah disalin.');
             }
         }
 

@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
+import io
 import os
-from flask import Flask, jsonify, redirect, render_template, request, session, url_for
+from flask import Flask, Response, jsonify, redirect, render_template, request, session, url_for
 
 from auth import (
     authenticate_demo,
@@ -109,6 +110,16 @@ def _require_asdos() -> tuple[dict | None, tuple | None]:
     return user, None
 
 
+def _has_server_qr() -> bool:
+    """Return True when the optional qrcode[pil] package is available on the server."""
+    try:
+        import qrcode  # noqa: F401
+        from PIL import Image  # noqa: F401
+        return True
+    except ImportError:
+        return False
+
+
 # ---------------------------------------------------------------------------
 # Page Routes
 # ---------------------------------------------------------------------------
@@ -118,22 +129,70 @@ def index():
     return render_template(
         "index.html",
         initial_cubby=None,
+        initial_envelope=None,
         real_sso_enabled=is_real_sso_enabled(),
     )
 
 
 @app.get("/slot/<cubby_id>")
 def slot_page(cubby_id: str):
-    """Deep link used by compartment QR stickers (e.g. /slot/C2)."""
+    """Deep link used by compartment QR stickers and shared links (e.g. /slot/C2)."""
     normalized = cubby_id.strip().upper()
     if normalized not in get_all_cubby_ids():
         return redirect(url_for("index"))
 
+    envelope_id = request.args.get("envelope", "").strip() or None
     return render_template(
         "index.html",
         initial_cubby=normalized,
+        initial_envelope=envelope_id,
         real_sso_enabled=is_real_sso_enabled(),
     )
+
+
+@app.get("/qr")
+def qr_print_page():
+    """Printable QR sticker & shareable direct link sheet for cubbies A1-E3."""
+    requested_cubby = request.args.get("cubby", "").strip().upper()
+    all_ids = get_all_cubby_ids()
+    target_ids = [requested_cubby] if requested_cubby in all_ids else all_ids
+    cubbies = [
+        {
+            "cubby": cid,
+            "url": url_for("slot_page", cubby_id=cid, _external=True),
+        }
+        for cid in target_ids
+    ]
+    return render_template(
+        "qr_print.html",
+        cubbies=cubbies,
+        has_server_qr=_has_server_qr(),
+        filtered_cubby=requested_cubby if requested_cubby in all_ids else None,
+    )
+
+
+@app.get("/api/qr/<cubby_id>.png")
+def api_qr_png(cubby_id: str):
+    """Generate a PNG QR code pointing directly to /slot/<cubby_id>."""
+    normalized = cubby_id.strip().upper()
+    if normalized not in get_all_cubby_ids():
+        return jsonify({"error": f"Loker '{normalized}' tidak valid."}), 404
+
+    try:
+        import qrcode
+    except ImportError:
+        return jsonify({"error": "Paket qrcode[pil] belum terpasang di server."}), 501
+
+    envelope_id = request.args.get("envelope", "").strip()
+    target_url = (
+        url_for("slot_page", cubby_id=normalized, envelope=envelope_id, _external=True)
+        if envelope_id
+        else url_for("slot_page", cubby_id=normalized, _external=True)
+    )
+    img = qrcode.make(target_url)
+    buf = io.BytesIO()
+    img.save(buf, format="PNG")
+    return Response(buf.getvalue(), mimetype="image/png")
 
 
 # ---------------------------------------------------------------------------

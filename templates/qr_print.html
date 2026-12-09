@@ -24,6 +24,12 @@
                 <p class="text-xs text-slate-500">Tempelkan di masing-masing loker untuk membuka daftar isi loker secara langsung.</p>
             </div>
             <div class="flex items-center gap-2 shrink-0">
+                {% if filtered_cubby %}
+                <a href="/qr"
+                    class="px-3 py-1.5 bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-semibold rounded-lg transition-colors">
+                    Semua Loker (A1–E3)
+                </a>
+                {% endif %}
                 <a href="/"
                     class="px-3 py-1.5 bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-semibold rounded-lg transition-colors">
                     &larr; Kembali ke Rak
@@ -58,10 +64,35 @@
                 <a href="/slot/{{ item.cubby }}" class="text-[11px] font-mono text-blue-600 hover:underline break-all mt-1">
                     {{ item.url }}
                 </a>
+                <div class="no-print flex items-center gap-2 mt-2.5 w-full">
+                    <button type="button" data-copy-url="{{ item.url }}" onclick="copyCubbyLink(this)"
+                        class="flex-1 px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-semibold rounded-lg transition-colors cursor-pointer">
+                        Salin Link
+                    </button>
+                    <a href="/slot/{{ item.cubby }}"
+                        class="flex-1 px-2.5 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-700 text-[11px] font-semibold rounded-lg transition-colors">
+                        Buka Loker &rarr;
+                    </a>
+                </div>
             </div>
             {% endfor %}
         </div>
     </main>
+
+    <script>
+        async function copyCubbyLink(btn) {
+            const url = btn.getAttribute('data-copy-url') || '';
+            if (!url) return;
+            try {
+                await navigator.clipboard.writeText(url);
+                const prev = btn.textContent;
+                btn.textContent = 'Tersalin!';
+                setTimeout(() => { btn.textContent = prev; }, 1600);
+            } catch (_) {
+                window.prompt('Salin link loker:', url);
+            }
+        }
+    </script>
 
     {% if not has_server_qr %}
     <script>
