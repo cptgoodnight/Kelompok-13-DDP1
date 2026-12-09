@@ -136,6 +136,16 @@
                     <span class="hidden sm:inline">Taruh Berkas</span>
                 </button>
 
+                <!-- QR Stickers Print Link (Asdos Only) -->
+                <a id="btn-qr-print" href="/qr" target="_blank" rel="noopener" title="Cetak Stiker QR Loker"
+                    class="hidden items-center gap-1.5 px-2.5 py-1.5 sm:py-2 bg-white hover:bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium text-slate-700 transition-colors">
+                    <svg class="w-3.5 h-3.5 text-slate-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 4.875c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5A1.125 1.125 0 013.75 9.375v-4.5zM3.75 14.625c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5a1.125 1.125 0 01-1.125-1.125v-4.5zM13.5 4.875c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5A1.125 1.125 0 0113.5 9.375v-4.5z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 14.625h2.25v2.25H13.5v-2.25zm3.75 0h2.25v2.25h-2.25v-2.25zm-3.75 3.75h2.25v2.25H13.5v-2.25zm3.75 0h2.25v2.25h-2.25v-2.25z" />
+                    </svg>
+                    <span class="hidden sm:inline">QR Rak</span>
+                </a>
+
                 <!-- Active User Session Chip (Desktop md+) -->
                 <div id="user-session-badge" class="hidden items-center gap-2.5 pl-3 pr-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg">
                     <div class="text-right leading-tight">
@@ -147,9 +157,9 @@
                     </div>
                 </div>
 
-                <!-- Quiet Utility Actions (Desktop md+; Mobile uses sub-bar or inline Reset when logged out) -->
-                <button type="button" onclick="resetDemoData()" title="Reset ke data demo awal"
-                    class="hidden md:inline-flex px-2.5 py-2 text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded-lg text-xs font-medium transition-colors cursor-pointer">
+                <!-- Quiet Utility Actions (Desktop md+; Asdos Only) -->
+                <button id="btn-reset-demo" type="button" onclick="resetDemoData()" title="Reset ke data demo awal"
+                    class="hidden px-2.5 py-2 text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded-lg text-xs font-medium transition-colors cursor-pointer">
                     Reset
                 </button>
 
@@ -167,8 +177,8 @@
                 <span id="mobile-nav-user-role-pill" class="px-1.5 py-0.5 text-[10px] font-semibold bg-blue-50 text-blue-700 border border-blue-200 rounded-md shrink-0">ASDOS</span>
             </div>
             <div class="flex items-center gap-1 shrink-0">
-                <button type="button" onclick="resetDemoData()"
-                    class="px-2 py-1 text-[11px] font-medium text-slate-500 hover:text-slate-900 rounded-md cursor-pointer">
+                <button id="btn-reset-demo-mobile" type="button" onclick="resetDemoData()"
+                    class="hidden px-2 py-1 text-[11px] font-medium text-slate-500 hover:text-slate-900 rounded-md cursor-pointer">
                     Reset
                 </button>
                 <button type="button" onclick="logoutSso()"
@@ -1376,6 +1386,9 @@
             const mobileRolePill = document.getElementById('mobile-nav-user-role-pill');
             const notifBell = document.getElementById('btn-notif-bell');
             const reportBtn = document.getElementById('btn-report-location');
+            const qrBtn = document.getElementById('btn-qr-print');
+            const resetBtn = document.getElementById('btn-reset-demo');
+            const resetBtnMobile = document.getElementById('btn-reset-demo-mobile');
             const addBtn = document.getElementById('btn-add-rack-item');
             const logoutBtn = document.getElementById('btn-logout-sso');
             const drawerAddDesktop = document.getElementById('drawer-btn-add-cubby');
@@ -1394,6 +1407,17 @@
                 if (reportBtn) {
                     reportBtn.classList.add('hidden');
                     reportBtn.classList.remove('inline-flex');
+                }
+                if (qrBtn) {
+                    qrBtn.classList.add('hidden');
+                    qrBtn.classList.remove('inline-flex');
+                }
+                if (resetBtn) {
+                    resetBtn.classList.add('hidden');
+                    resetBtn.classList.remove('md:inline-flex');
+                }
+                if (resetBtnMobile) {
+                    resetBtnMobile.classList.add('hidden');
                 }
                 addBtn.classList.add('hidden');
                 addBtn.classList.remove('inline-flex');
@@ -1439,6 +1463,17 @@
 
                 addBtn.classList.remove('hidden');
                 addBtn.classList.add('inline-flex');
+                if (qrBtn) {
+                    qrBtn.classList.remove('hidden');
+                    qrBtn.classList.add('inline-flex');
+                }
+                if (resetBtn) {
+                    resetBtn.classList.add('hidden');
+                    resetBtn.classList.add('md:inline-flex');
+                }
+                if (resetBtnMobile) {
+                    resetBtnMobile.classList.remove('hidden');
+                }
 
                 drawerAddDesktop.classList.remove('hidden');
                 drawerAddDesktop.classList.add('sm:inline-flex');
@@ -1458,6 +1493,17 @@
 
                 addBtn.classList.remove('hidden');
                 addBtn.classList.add('inline-flex');
+                if (qrBtn) {
+                    qrBtn.classList.remove('hidden');
+                    qrBtn.classList.add('inline-flex');
+                }
+                if (resetBtn) {
+                    resetBtn.classList.add('hidden');
+                    resetBtn.classList.add('md:inline-flex');
+                }
+                if (resetBtnMobile) {
+                    resetBtnMobile.classList.remove('hidden');
+                }
 
                 drawerAddDesktop.classList.remove('hidden');
                 drawerAddDesktop.classList.add('sm:inline-flex');
@@ -1477,6 +1523,17 @@
 
                 addBtn.classList.add('hidden');
                 addBtn.classList.remove('inline-flex');
+                if (qrBtn) {
+                    qrBtn.classList.add('hidden');
+                    qrBtn.classList.remove('inline-flex');
+                }
+                if (resetBtn) {
+                    resetBtn.classList.add('hidden');
+                    resetBtn.classList.remove('md:inline-flex');
+                }
+                if (resetBtnMobile) {
+                    resetBtnMobile.classList.add('hidden');
+                }
 
                 drawerAddDesktop.classList.add('hidden');
                 drawerAddDesktop.classList.remove('sm:inline-flex');
@@ -1845,6 +1902,26 @@
                         </div>
                     </div>
 
+                    ${isAsdos() ? `
+                        <div class="bg-white border border-slate-200 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
+                            <span class="text-[11px] font-semibold text-slate-600">Kelola Amplop (Asdos)</span>
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <select id="move-env-cubby-select"
+                                    class="px-2 py-1 bg-slate-50 border border-slate-200 rounded-lg text-xs font-mono font-semibold text-slate-900 cursor-pointer">
+                                    ${getAllCubbyIds().map(id => `<option value="${id}" ${id === env.cubby ? 'selected' : ''}>Loker ${id}</option>`).join('')}
+                                </select>
+                                <button type="button" onclick="moveEnvelope('${env.id}')"
+                                    class="px-2.5 py-1 bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-semibold rounded-lg transition-colors cursor-pointer">
+                                    Pindah Loker
+                                </button>
+                                <button type="button" onclick="deleteEnvelope('${env.id}')"
+                                    class="px-2.5 py-1 bg-white hover:bg-red-50 border border-red-200 text-red-600 text-[11px] font-semibold rounded-lg transition-colors cursor-pointer">
+                                    Hapus Amplop
+                                </button>
+                            </div>
+                        </div>
+                    ` : ''}
+
                     <div>
                         <h5 class="text-xs font-semibold text-slate-600 mb-2.5">
                             Daftar Mahasiswa di Dalam Amplop (${insideQuizzes.length})
@@ -1986,7 +2063,21 @@
                         ` : ''}
                     </div>
 
-                    <div class="shrink-0 flex items-center justify-end">
+                    <div class="shrink-0 flex flex-wrap items-center justify-end gap-1.5">
+                        ${!q.envelopeId && isAsdos() ? `
+                            <select id="move-quiz-cubby-${q.id}"
+                                class="px-2 py-1 bg-slate-50 border border-slate-200 rounded-lg text-[11px] font-mono font-semibold text-slate-800 cursor-pointer">
+                                ${getAllCubbyIds().map(id => `<option value="${id}" ${id === q.cubby ? 'selected' : ''}>${id}</option>`).join('')}
+                            </select>
+                            <button type="button" onclick="moveLooseQuiz('${q.id}')"
+                                class="px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold rounded-lg transition-colors cursor-pointer">
+                                Pindah
+                            </button>
+                            <button type="button" onclick="deleteQuiz('${q.id}')"
+                                class="px-2 py-1 bg-white hover:bg-red-50 border border-red-200 text-red-600 text-[11px] font-semibold rounded-lg transition-colors cursor-pointer">
+                                Hapus
+                            </button>
+                        ` : ''}
                         ${isAvailable ? `
                             <button type="button" onclick="openPickupModal('${q.id}')"
                                 class="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-lg shadow-sm transition-colors cursor-pointer">
@@ -1996,10 +2087,85 @@
                             <span class="px-2.5 py-1 bg-slate-100 border border-slate-200 text-slate-500 text-[11px] font-medium rounded-full">
                                 Sudah Diambil
                             </span>
+                            ${isAsdos() ? `
+                                <button type="button" onclick="undoQuizPickup('${q.id}')"
+                                    class="px-2.5 py-1 bg-white hover:bg-amber-50 border border-amber-200 text-amber-700 text-[11px] font-semibold rounded-lg transition-colors cursor-pointer">
+                                    Urungkan
+                                </button>
+                            ` : ''}
                         `}
                     </div>
                 </div>
             `;
+        }
+
+        async function moveEnvelope(envelopeId) {
+            if (!isAsdos()) return;
+            const newCubby = document.getElementById('move-env-cubby-select')?.value;
+            if (!newCubby) return;
+            try {
+                const res = await apiRequest(`/api/envelopes/${encodeURIComponent(envelopeId)}/move`, { cubby: newCubby });
+                applyServerState(res.state);
+                activeCubbyId = newCubby;
+                renderAll();
+                showToast('Amplop Dipindahkan', `Amplop dipindahkan ke Loker ${newCubby}.`);
+            } catch (err) {
+                showToast('Gagal Memindahkan Amplop', err.message);
+            }
+        }
+
+        async function deleteEnvelope(envelopeId) {
+            if (!isAsdos()) return;
+            if (!confirm('Hapus amplop ini beserta semua daftar kuis di dalamnya?')) return;
+            try {
+                const res = await apiRequest(`/api/envelopes/${encodeURIComponent(envelopeId)}/delete`, {});
+                applyServerState(res.state);
+                activeEnvelopeId = null;
+                renderAll();
+                showToast('Amplop Dihapus', 'Amplop berhasil dihapus dari loker.');
+            } catch (err) {
+                showToast('Gagal Menghapus Amplop', err.message);
+            }
+        }
+
+        async function moveLooseQuiz(quizId) {
+            if (!isAsdos()) return;
+            const newCubby = document.getElementById(`move-quiz-cubby-${quizId}`)?.value;
+            if (!newCubby) return;
+            try {
+                const res = await apiRequest(`/api/quizzes/${encodeURIComponent(quizId)}/move`, { cubby: newCubby });
+                applyServerState(res.state);
+                activeCubbyId = newCubby;
+                renderAll();
+                showToast('Kertas Dipindahkan', `Kertas lepas dipindahkan ke Loker ${newCubby}.`);
+            } catch (err) {
+                showToast('Gagal Memindahkan Kertas', err.message);
+            }
+        }
+
+        async function deleteQuiz(quizId) {
+            if (!isAsdos()) return;
+            if (!confirm('Hapus catatan kuis ini dari rak?')) return;
+            try {
+                const res = await apiRequest(`/api/quizzes/${encodeURIComponent(quizId)}/delete`, {});
+                applyServerState(res.state);
+                renderAll();
+                showToast('Kuis Dihapus', 'Data kuis berhasil dihapus.');
+            } catch (err) {
+                showToast('Gagal Menghapus Kuis', err.message);
+            }
+        }
+
+        async function undoQuizPickup(quizId) {
+            if (!isAsdos()) return;
+            try {
+                const res = await apiRequest(`/api/quizzes/${encodeURIComponent(quizId)}/undo-pickup`, {});
+                applyServerState(res.state);
+                renderAll();
+                showToast('Pengambilan Dibatalkan', `Status kuis ${res.quiz.studentName} dikembalikan menjadi tersedia.`);
+            } catch (err) {
+                showToast('Gagal Membatalkan Pengambilan', err.message);
+            }
         }
 
         function openInputForCurrentCubby() {
